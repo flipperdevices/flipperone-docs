@@ -104,9 +104,58 @@ This page describes the full technical specifications of the Flipper One. Since 
 
 ## Memory and storage
 
-- **RAM:** ⚠️ TBD. The final memory capacity and type (LPDDR4 or LPDDR5) will be determined based on engineering validation and market conditions.
-- **Internal storage:** 64 GB UFS 2.2
-- **MicroSD card slot:** ⚠️ (UHS-I SDR104 — needs verification)
+Flipper One is available in three RAM and storage configurations:
+
+<table isTableHeaderOn="true" columnWidths="220,220,220">
+  <tr>
+    <td align="center">
+      <p><strong>Configuration</strong></p>
+    </td>
+    <td align="center">
+      <p><strong>RAM</strong></p>
+    </td>
+    <td align="center">
+      <p><strong>Internal storage</strong></p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <p>1</p>
+    </td>
+    <td align="center">
+      <p>4 GB</p>
+    </td>
+    <td align="center">
+      <p>64 GB</p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <p>2</p>
+    </td>
+    <td align="center">
+      <p>8 GB</p>
+    </td>
+    <td align="center">
+      <p>64 GB</p>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <p>3</p>
+    </td>
+    <td align="center">
+      <p>16 GB</p>
+    </td>
+    <td align="center">
+      <p>128 GB</p>
+    </td>
+  </tr>
+</table>
+
+- **RAM type:** LPDDR5
+- **Internal storage type:** UFS 2.2
+- **microSD card slot:** ⚠️ (UHS-I SDR104 — needs verification)
 
 ***
 
