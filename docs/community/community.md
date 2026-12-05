@@ -36,3 +36,11 @@ A container-based lab for running and inspecting the public Flipper One Linux us
 
 - Author: kalicyh
 - GitHub: https://github.com/kalicyh/flipperone-lab
+
+### FlopaLab
+
+A browser-based test environment for Flipper One app developers. It runs FlipCTL apps without physical hardware and lets developers share reproducible test scenarios and export bug reports with logs and screenshots.
+
+- Author: [@aifadetri](https://github.com/aifadetri)
+- GitHub: https://github.com/aifadetri/FlopaLab
+- Demo: [Wi-Fi Scanner scenario](https://aifadetri.github.io/FlopaLab/#scenario=eyJ2ZXJzaW9uIjoxLCJidWlsZCI6ImRjYTMzM2NlYTFiYWYzNWMiLCJraW5kIjoic2Nhbm5lci1yZWZyZXNoIiwicHJvZmlsZSI6ImZsaXBwZXIiLCJlbmdpbmUiOiJrZXJuZWwiLCJoYXJkd2FyZSI6eyJldGhlcm5ldCI6dHJ1ZSwid2lmaSI6Im9mZiIsInBlZXIiOiJvZmYiLCJjaGFyZ2luZyI6ZmFsc2UsImJhdHRlcnkiOjc1LCJkaXNwbGF5Ijoib2ZmIn0sIm5ldHdvcmtzIjpbeyJuYW1lIjoiRmxvcGEgRGVtbyAyNCIsInBvcnQiOiJ3aWZpIiwic2VjdXJpdHkiOiJvcGVuIiwiY2hhbm5lbCI6Niwic3RhbmRhcmQiOiJuIiwiYXR0YWNoZWQiOmZhbHNlLCJjbGllbnRzIjpbXX0seyJuYW1lIjoiRmxvcGEgRGVtbyA1IiwicG9ydCI6IndpZmkiLCJzZWN1cml0eSI6InBhc3N3b3JkIiwiY2hhbm5lbCI6NDQsInN0YW5kYXJkIjoiYWMiLCJhdHRhY2hlZCI6ZmFsc2UsImNsaWVudHMiOltdfV19)
