@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 
+import io
 import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -134,6 +136,34 @@ class GenerateOpenTasksTest(unittest.TestCase):
                 stdout=json.dumps({"data": {"repository": {"issue": None}}})
             )
             self.assertEqual(fetch_linked_prs("o/r", 1), [])
+
+    def test_gh_retries_a_failed_call(self) -> None:
+        failure = subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 502")
+        ok = mock.Mock(stdout=json.dumps({"data": {"repository": {"issue": None}}}))
+        with mock.patch("generate_open_tasks.subprocess.run", side_effect=[failure, ok]) as run, \
+                mock.patch("generate_open_tasks.time.sleep"):
+            self.assertEqual(fetch_linked_prs("o/r", 1), [])
+        self.assertEqual(run.call_count, 2)
+
+    def test_gh_gives_up_and_logs_stderr(self) -> None:
+        failure = subprocess.CalledProcessError(1, ["gh"], stderr="HTTP 502")
+        with mock.patch("generate_open_tasks.subprocess.run", side_effect=failure) as run, \
+                mock.patch("generate_open_tasks.time.sleep"), \
+                mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            with self.assertRaises(subprocess.CalledProcessError):
+                fetch_linked_prs("o/r", 1)
+        self.assertEqual(run.call_count, 3)
+        self.assertIn("HTTP 502", err.getvalue())
+
+    def test_gh_does_not_retry_when_signed_out(self) -> None:
+        failure = subprocess.CalledProcessError(4, ["gh"], stderr="gh auth login")
+        with mock.patch("generate_open_tasks.subprocess.run", side_effect=failure) as run, \
+                mock.patch("generate_open_tasks.time.sleep") as sleep, \
+                mock.patch("sys.stderr", new_callable=io.StringIO):
+            with self.assertRaises(subprocess.CalledProcessError):
+                fetch_linked_prs("o/r", 1)
+        self.assertEqual(run.call_count, 1)
+        sleep.assert_not_called()
 
     def test_is_community_pr_filters_members_and_bots(self) -> None:
         cases: list[tuple[_CommunityPR, bool]] = [
