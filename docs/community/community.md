@@ -36,3 +36,10 @@ A container-based lab for running and inspecting the public Flipper One Linux us
 
 - Author: kalicyh
 - GitHub: https://github.com/kalicyh/flipperone-lab
+
+### qFlipper Hub
+
+qFlipper Hub is an independent companion app designed to mirror and control a connected Flipper Zero, browse its files, and check its status using Flipper One’s built-in screen and buttons. A development preview is available; testing on physical Flipper One hardware is still pending.
+
+- Author: ANTONiO-eagle
+- GitHub: https://github.com/ANTONiO-eagle/qflipper-hub
