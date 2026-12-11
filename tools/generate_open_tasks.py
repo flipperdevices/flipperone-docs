@@ -68,6 +68,7 @@ SECTIONS: list[_Section] = [
             "flipperdevices/flipperos-recovery",
             "flipperdevices/flipperos-boot-menu",
             "flipperdevices/flipperos-btrfs-tools",
+            "flipperdevices/flipperone-python",
         ],
         "title": "Linux (CPU Software)",
         "emoji": "🐧",
@@ -80,6 +81,9 @@ SECTIONS: list[_Section] = [
         "repos": [
             "flipperdevices/flipperone-mcu-firmware",
             "flipperdevices/flipperone-mcu-protobuf",
+            "flipperdevices/fbtng-corelibs",
+            "flipperdevices/flipper-one-mcu-emulator",
+            "flipperdevices/flipperone-mcu-toolchain",
         ],
         "title": "MCU Firmware",
         "emoji": "🕹️",
@@ -89,7 +93,13 @@ SECTIONS: list[_Section] = [
         "github_repo": "https://github.com/flipperdevices/flipperone-mcu-firmware",
     },
     {
-        "repos": ["flipperdevices/flipperone-ui"],
+        "repos": [
+            "flipperdevices/flipperone-ui",
+            "flipperdevices/flipctl",
+            "flipperdevices/flipctl-fonts",
+            "flipperdevices/flipctl-slint",
+            "flipperdevices/flipctl-apps",
+        ],
         "title": "User Interface",
         "emoji": "🎨",
         "description": "User interface design: operating modes, on-screen graphics, device prints, and FlipCTL.",
@@ -114,20 +124,6 @@ SECTIONS: list[_Section] = [
         "task_tracker": "https://github.com/orgs/flipperdevices/projects/10",
         "contribution_guide": "https://docs.flipper.net/one/resources/about-docs#how-to-contribute",
         "github_repo": "https://github.com/flipperdevices/flipperone-docs",
-    },
-    {
-        "repos": [
-            "flipperdevices/flipctl",
-            "flipperdevices/flipctl-fonts",
-            "flipperdevices/flipctl-slint",
-            "flipperdevices/flipctl-apps",
-        ],
-        "title": "FlipCTL",
-        "emoji": "🎛️",
-        "description": "UI framework for embedded Linux systems.",
-        "task_tracker": "TBD",
-        "contribution_guide": "https://blog.flipper.net/flipctl-our-gui-framework-for-embedded-linux-systems/#how-you-can-join",
-        "github_repo": "https://github.com/flipperdevices/flipctl",
     },
 ]
 

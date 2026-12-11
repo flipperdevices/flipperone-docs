@@ -94,7 +94,7 @@ class GenerateOpenTasksTest(unittest.TestCase):
 
         page = generate_page(issues)
         linux = page.split("# 🐧 Linux (CPU Software) tasks", 1)[1].split("***", 1)[0]
-        flipctl = page.split("# 🎛️ FlipCTL tasks", 1)[1].split("***", 1)[0]
+        ui = page.split("# 🎨 User Interface tasks", 1)[1].split("***", 1)[0]
 
         self.assertIn(
             '<a href="https://github.com/flipperdevices/u-boot/issues/36">Bundle a newer zstd</a>',
@@ -102,12 +102,9 @@ class GenerateOpenTasksTest(unittest.TestCase):
         )
         self.assertIn(
             '<a href="https://github.com/flipperdevices/flipctl-fonts/issues/1">Add a bold font</a>',
-            flipctl,
+            ui,
         )
         self.assertNotIn("Not a Flipper One task", page)
-        # FlipCTL has no project board yet; don't render "TBD" as a link.
-        self.assertIn("- Project board: TBD", flipctl)
-        self.assertNotIn("](TBD)", page)
 
     def test_generate_page_renders_linked_prs(self) -> None:
         issues: list[_Issue] = [
@@ -238,7 +235,7 @@ class GenerateOpenTasksTest(unittest.TestCase):
                 "author": {"login": "someone"},
                 "authorAssociation": "NONE",
             }
-            for repo in ("u-boot", "flipctl", "flipperzero-firmware")
+            for repo in ("u-boot", "flipctl-slint", "flipperzero-firmware")
         ]
         with mock.patch("generate_open_tasks.subprocess.run") as run:
             run.side_effect = [
@@ -249,7 +246,7 @@ class GenerateOpenTasksTest(unittest.TestCase):
 
         self.assertEqual(
             [pr["repository"]["nameWithOwner"] for pr in result],
-            ["flipperdevices/u-boot", "flipperdevices/flipctl"],
+            ["flipperdevices/u-boot", "flipperdevices/flipctl-slint"],
         )
 
     def test_generate_page_renders_community_prs(self) -> None:
