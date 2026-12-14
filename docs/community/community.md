@@ -36,3 +36,11 @@ A container-based lab for running and inspecting the public Flipper One Linux us
 
 - Author: kalicyh
 - GitHub: https://github.com/kalicyh/flipperone-lab
+
+### FlopaLab
+
+A browser-based test environment for Flipper One app developers. It runs FlipCTL apps without physical hardware and lets developers share reproducible test scenarios and export bug reports with logs and screenshots.
+
+- Author: [@aifadetri](https://github.com/aifadetri)
+- GitHub: https://github.com/aifadetri/FlopaLab
+- Demo: https://aifadetri.github.io/FlopaLab/launch.html
