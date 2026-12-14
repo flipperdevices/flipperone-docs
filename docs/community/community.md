@@ -37,6 +37,21 @@ A container-based lab for running and inspecting the public Flipper One Linux us
 - Author: kalicyh
 - GitHub: https://github.com/kalicyh/flipperone-lab
 
+### FlopaLab
+
+A browser-based test environment for Flipper One app developers. It runs FlipCTL apps without physical hardware and lets developers share reproducible test scenarios and export bug reports with logs and screenshots.
+
+- Author: [@aifadetri](https://github.com/aifadetri)
+- GitHub: https://github.com/aifadetri/FlopaLab
+- Demo: https://aifadetri.github.io/FlopaLab/launch.html
+
+### qFlipper Hub
+
+qFlipper Hub is an independent companion app designed to mirror and control a connected Flipper Zero, browse its files, and check its status using Flipper One’s built-in screen and buttons. A development preview is available; testing on physical Flipper One hardware is still pending.
+
+- Author: ANTONiO-eagle
+- GitHub: https://github.com/ANTONiO-eagle/qflipper-hub
+
 ### Flipper PS1
 
 A Rust-based PlayStation 1 frontend for Flipper One, with a game library, configurable controls and display options, and per-game save management. It uses an external PCSX-ReARMed libretro core. The core, BIOS files, and games are not included.
