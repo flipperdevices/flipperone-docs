@@ -36,3 +36,10 @@ A container-based lab for running and inspecting the public Flipper One Linux us
 
 - Author: kalicyh
 - GitHub: https://github.com/kalicyh/flipperone-lab
+
+### Flipper PS1
+
+A Rust-based PlayStation 1 frontend for Flipper One, with a game library, configurable controls and display options, and per-game save management. It uses an external PCSX-ReARMed libretro core. The core, BIOS files, and games are not included.
+
+- Author: 0xMartin
+- GitHub: https://github.com/0xMartin/flipper-ps1-emulator
