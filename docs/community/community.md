@@ -44,3 +44,10 @@ A browser-based test environment for Flipper One app developers. It runs FlipCTL
 - Author: [@aifadetri](https://github.com/aifadetri)
 - GitHub: https://github.com/aifadetri/FlopaLab
 - Demo: https://aifadetri.github.io/FlopaLab/launch.html
+
+### qFlipper Hub
+
+qFlipper Hub is an independent companion app designed to mirror and control a connected Flipper Zero, browse its files, and check its status using Flipper One’s built-in screen and buttons. A development preview is available; testing on physical Flipper One hardware is still pending.
+
+- Author: ANTONiO-eagle
+- GitHub: https://github.com/ANTONiO-eagle/qflipper-hub
