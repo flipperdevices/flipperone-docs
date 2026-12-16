@@ -58,7 +58,8 @@ flipperone-docs/
 ├── archbee.json                   # Sidebar hierarchy + Archbee integration settings
 ├── README.md                      # Repository overview
 ├── tools/
-│   ├── convert_table_html.py      # Converts complex Markdown tables to Archbee-compatible HTML
+│   ├── table_to_archbee/
+│   │   └── convert_table_html.py  # Converts complex Markdown tables to Archbee-compatible HTML
 │   ├── validate_docs.py           # Checks links, anchors, image paths, and sidebar consistency
 │   └── generate_open_tasks.py     # Generates Open-tasks.md from GitHub issues
 └── docs/
