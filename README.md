@@ -59,8 +59,8 @@ flipperone-docs/
 ├── README.md                      # Repository overview
 ├── tools/
 │   ├── convert_table_html.py      # Converts complex Markdown tables to Archbee-compatible HTML
-    ├── validate_docs.py           # Checks links, anchors, image paths, and sidebar consistency
-    └── generate_open_tasks.py     # Generates Open-tasks.md from GitHub issues
+│   ├── validate_docs.py           # Checks links, anchors, image paths, and sidebar consistency
+│   └── generate_open_tasks.py     # Generates Open-tasks.md from GitHub issues
 └── docs/
     ├── Welcome.md                 # Main page at docs.flipper.net/one
     ├── How-to-join.md
