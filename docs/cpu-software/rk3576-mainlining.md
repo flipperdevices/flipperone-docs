@@ -64,6 +64,8 @@ Mainline ecosystem aligns much better with what we want Flipper One to be: an op
 
 ## Current mainlining status
 
+Some parts of the current software stack are still closed source or not supported upstream. See [Openness status](../general/Openness-status.md) for the full list and tracking issues.
+
 * Mainline Linux mostly works on RK3576, except NPU, video encoding, CSI camera, PCIe suspend, and some niche peripherals
 * Mainline U-boot fully works with a couple of in-progress patches
 * TF-A (BL31): basic functions work well (clock scaling, suspend/resume)
