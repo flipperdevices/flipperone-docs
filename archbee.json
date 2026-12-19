@@ -122,6 +122,12 @@
             "isCategory": false,
             "path": "general/Features.md",
             "children": []
+          },
+          {
+            "categoryName": "Openness status",
+            "isCategory": false,
+            "path": "general/Openness-status.md",
+            "children": []
           }
         ]
       },
