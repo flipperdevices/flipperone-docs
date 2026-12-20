@@ -73,3 +73,11 @@ The images produced by each build are uploaded to a public web server, where the
 Each build is stored in a separate directory, where the directory name matches the build ID.
 
 By default, Buildbot monitors each of the Git repositories labeled with a ⚡ icon on the image build diagram for any changes (by polling them every 5 minutes), and rebuilds any components affected by a change.
+
+### Choosing an image
+
+Find your board on the [Supported boards](Supported-boards.md) page and download the image with the matching target name. You may also see these names in the download list:
+
+- `nanopi-r76s` includes U-Boot for the FriendlyElec NanoPi R76S.
+- `generic` uses a [minimal RK3576 device tree](https://github.com/flipperdevices/u-boot/blob/rk3576/arch/arm/dts/rk3576-generic.dts) in U-Boot with eMMC, SD card, and USB OTG enabled. It isn’t a universal image for all RK3576 boards.
+- `nobootloader` is the base disk image before the build system adds U-Boot. You need a separate bootloader to boot this image.
