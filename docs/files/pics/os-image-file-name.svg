@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="588" viewBox="0 0 2000 588">
+  <rect width="2000" height="588" fill="#ffffff"/>
+
+  <g font-family="Inter, 'Helvetica Neue', Roboto, Arial, sans-serif" font-weight="700" font-size="72" fill="#0a0a0a">
+    <text x="339" y="164" textLength="275" lengthAdjust="spacing">debian-</text>
+    <text x="614" y="164" textLength="121" lengthAdjust="spacing">512</text>
+    <text x="735" y="164" textLength="34" lengthAdjust="spacing">-</text>
+    <text x="769" y="164" textLength="385" lengthAdjust="spacing">nanopi-m5</text>
+    <text x="1154" y="164" textLength="34" lengthAdjust="spacing">-</text>
+    <text x="1188" y="164" textLength="186" lengthAdjust="spacing">2407</text>
+    <text x="1374" y="164" textLength="287" lengthAdjust="spacing">.img.zst</text>
+  </g>
+
+  <g fill="#666666">
+    <rect x="616" y="183" width="117" height="12"/>
+    <rect x="771" y="183" width="382" height="12"/>
+    <rect x="1191" y="183" width="181" height="12"/>
+  </g>
+
+  <g fill="none" stroke="#666666" stroke-width="5" stroke-linecap="round">
+    <path d="M 674.5 195 V 278 Q 674.5 296 656.5 296 H 443 Q 425 296 425 314 V 412"/>
+    <path d="M 962 195 V 278 Q 962 296 980 296 H 1014 Q 1032 296 1032 314 V 412"/>
+    <path d="M 1281.5 195 V 278 Q 1281.5 296 1299.5 296 H 1567 Q 1585 296 1585 314 V 442"/>
+  </g>
+
+  <g font-family="Roboto, 'Helvetica Neue', Arial, sans-serif" font-weight="400" font-size="55" fill="#0a0a0a" text-anchor="middle">
+    <text x="425" y="466">Sector size</text>
+    <text x="425" y="530">in bytes</text>
+    <text x="1032" y="466">Target name</text>
+    <text x="1032" y="530">(board name)</text>
+    <text x="1585" y="497">Build ID</text>
+  </g>
+</svg>
