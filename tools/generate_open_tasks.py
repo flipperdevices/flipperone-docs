@@ -25,6 +25,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from textwrap import shorten
@@ -205,9 +206,23 @@ class _DisplayCommunityPR(TypedDict):
     is_draft: bool
 
 
+def _run_gh(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+    """Run a `gh` command. The API fails for a moment now and then, and one failed call
+    should not cost the hourly run, so retry twice, then log gh's error and give up."""
+    for delay in (10, 30, None):
+        try:
+            return subprocess.run(cmd, capture_output=True, text=True, check=True)
+        except subprocess.CalledProcessError as e:
+            if delay is None or e.returncode == 4:  # 4: gh needs a login, waiting won't help
+                sys.stderr.write(e.stderr or "")
+                raise
+            time.sleep(delay)
+    raise AssertionError("unreachable")
+
+
 def fetch_issues() -> list[_Issue]:
     """Fetch all open `help wanted` issues across the org, each with its `linkedPRs` var."""
-    result = subprocess.run(
+    result = _run_gh(
         [
             "gh", "search", "issues",
             "--owner", ORG,
@@ -216,7 +231,6 @@ def fetch_issues() -> list[_Issue]:
             "--limit", "200",
             "--json", "repository,title,number,url,body,commentsCount",
         ],
-        capture_output=True, text=True, check=True,
     )
     issues: list[_Issue] = json.loads(result.stdout)
     for issue in issues:
@@ -242,7 +256,7 @@ query($owner: String!, $repo: String!, $number: Int!) {
 def fetch_linked_prs(repo_full: str, number: int) -> list[_LinkedPR]:
     """Return the open PRs linked to `repo_full#number`."""
     owner, repo = repo_full.split("/", 1)
-    result = subprocess.run(
+    result = _run_gh(
         [
             "gh", "api", "graphql",
             "-f", f"query={_LINKED_PRS_QUERY}",
@@ -250,7 +264,6 @@ def fetch_linked_prs(repo_full: str, number: int) -> list[_LinkedPR]:
             "-F", f"repo={repo}",
             "-F", f"number={number}",
         ],
-        capture_output=True, text=True, check=True,
     )
     data = json.loads(result.stdout)
     refs = (data.get("data", {}).get("repository", {}) or {}).get("issue") or {}
@@ -281,13 +294,12 @@ def fetch_pr_ids_with_linked_issues(pr_ids: list[str]) -> set[str]:
     """Return IDs of PRs that close or link an issue in one GraphQL request."""
     if not pr_ids:
         return set()
-    result = subprocess.run(
+    result = _run_gh(
         [
             "gh", "api", "graphql",
             "-f", f"query={_LINKED_ISSUES_QUERY}",
             *(arg for pr_id in pr_ids for arg in ("-F", f"ids[]={pr_id}")),
         ],
-        capture_output=True, text=True, check=True,
     )
     data = json.loads(result.stdout)
     nodes = data.get("data", {}).get("nodes") or []
@@ -302,7 +314,7 @@ def fetch_pr_ids_with_linked_issues(pr_ids: list[str]) -> set[str]:
 def fetch_community_prs() -> list[_CommunityPR]:
     """Fetch open PRs in the sub-project repos that are from community authors and
     not linked to any issue."""
-    result = subprocess.run(
+    result = _run_gh(
         [
             "gh", "search", "prs",
             "--owner", ORG,
@@ -310,7 +322,6 @@ def fetch_community_prs() -> list[_CommunityPR]:
             "--limit", "200",
             "--json", "id,repository,number,title,url,isDraft,commentsCount,author,authorAssociation",
         ],
-        capture_output=True, text=True, check=True,
     )
     prs: list[_CommunityPR] = json.loads(result.stdout)
     candidates = [
