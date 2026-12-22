@@ -60,8 +60,10 @@ After a successful build, the firmware file is located in the `flipperone-mcu-fi
 
 :::hint{type="info"}
 By default, the firmware file is built for the Flipper One rev. `F0B0C1` (target `f1`). 
-If you need to build the firmware for rev. `2.F0B1C2` (target `f2`), go to **Terminal → Run Task → Select Target** and select the `f2` target. 
+If you need to build the firmware for rev. `2.F0B1C2` (target `f2`), go to **Terminal → Run Task → Select Target** and select the `f2` target. 
 After changing the target, click **Compile Project** again.
 :::
 
 To flash the firmware to the MCU, follow the instructions on the [Firmware Update](Firmware-update.md) page.
+
+To debug the firmware with Visual Studio Code and the Debug Probe, see the [How to debug firmware](How-to-debug-firmware.md) page.
