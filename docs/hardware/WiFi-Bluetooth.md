@@ -16,7 +16,7 @@ Built-in Wi-Fi/Bluetooth specs:
 * **Bluetooth specs:** Bluetooth 5.2 
 * **Interface:** USB 3.0
 
-The `MT7921AUN` chipset has an open-source and stable Linux driver and supports monitor mode.
+The `MT7921AUN` chipset has an open-source and stable Linux driver and supports monitor mode. The chip still requires closed-source MediaTek firmware, which is included in Flipper OS. See [Closed components](../cpu-software/rk3576-mainlining.md#closed-components).
 
 ## Module and antennas placement
 

@@ -65,7 +65,7 @@ Once the build succeeds, full-disk images for all supported RK3576-based boards 
 The Linux (CPU Software) sub-project includes several public GitHub repositories containing Linux OS components and flashing tools:
 
 - [Linux build scripts](https://github.com/flipperdevices/flipperone-linux-build-scripts) — Linux OS image build scripts for supported RK3576-based boards. These scripts can be used to build the OS image locally and are also used by the official OS image build server to produce release images.
-- [Rkbin](https://github.com/flipperdevices/rkbin) — Rockchip RK3576 binaries, including DDR trainer and internal storage access binaries in MaskROM mode.
+- [Rkbin](https://github.com/flipperdevices/rkbin) — closed-source Rockchip RK3576 binaries, including the DDR trainer and internal storage access binaries in MaskROM mode. See [Closed components](rk3576-mainlining.md#closed-components).
 - [U-Boot](https://github.com/flipperdevices/u-boot) — Mirror of the official U-Boot bootloader sources with RK3576-specific patches not in mainline yet.
 - [Linux kernel](https://github.com/flipperdevices/flipper-linux-kernel) — Our fork of the latest mainline Linux kernel release with patches not in mainline yet.
 
