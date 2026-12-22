@@ -58,6 +58,13 @@ The OS image filename consists of several parts. Let’s break them down using t
 
 Each disk image is accompanied by a `.bmap` file that contains a map of the used data blocks. Using the `.img.gz` image together with the `.bmap` file speeds up the flashing process by skipping unused blocks.
 
+:::hint{type="info"}
+Two special target names aren't on the [Supported boards](Supported-boards.md) page:
+
+- **generic** — for RK3576 boards not yet supported by upstream U-Boot. Only SD card, eMMC, and serial console work.
+- **nobootloader** — no U-Boot included. For boards that already have a bootloader with BLS and Btrfs support.
+:::
+
 ***
 
 ## Public build server
@@ -73,11 +80,3 @@ The images produced by each build are uploaded to a public web server, where the
 Each build is stored in a separate directory, where the directory name matches the build ID.
 
 By default, Buildbot monitors each of the Git repositories labeled with a ⚡ icon on the image build diagram for any changes (by polling them every 5 minutes), and rebuilds any components affected by a change.
-
-### Choosing an image
-
-Find your board on the [Supported boards](Supported-boards.md) page and download the image with the matching target name. You may also see these names in the download list:
-
-- `nanopi-r76s` includes U-Boot for the FriendlyElec NanoPi R76S.
-- `generic` uses a [minimal RK3576 device tree](https://github.com/flipperdevices/u-boot/blob/rk3576/arch/arm/dts/rk3576-generic.dts) in U-Boot with eMMC, SD card, and USB OTG enabled. It isn’t a universal image for all RK3576 boards.
-- `nobootloader` is the base disk image before the build system adds U-Boot. You need a separate bootloader to boot this image.
