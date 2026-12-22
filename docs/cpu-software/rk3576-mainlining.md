@@ -64,14 +64,99 @@ Mainline ecosystem aligns much better with what we want Flipper One to be: an op
 
 ## Current mainlining status
 
-Some parts of the current software stack are still closed source or not supported upstream. See [Openness status](../general/Openness-status.md) for the full list and tracking issues.
+Flipper One is built around open software: the bootloader, mainline Linux support, OS build scripts, Flipper OS components, and RP2350 MCU firmware are developed in public repositories. Openness is a goal, not a finished state. The current RK3576 images still contain closed-source firmware and non-free Debian packages, and some hardware features are not yet enabled with mainline Linux.
 
-* Mainline Linux mostly works on RK3576, except NPU, video encoding, CSI camera, PCIe suspend, and some niche peripherals
-* Mainline U-boot fully works with a couple of in-progress patches
-* TF-A (BL31): basic functions work well (clock scaling, suspend/resume)
-* OP-TEE (BL32): no support for RK3576
+The lists below cover the RK3576 CPU side of Flipper One: the boot chain, firmware in the root filesystem, and hardware features that are missing or not yet enabled on Flipper One. The RP2350 MCU firmware is open source and is not part of these lists. User-installed hardware, such as M.2 cellular modems, and firmware that is not part of Flipper OS images are outside the scope.
 
-Collabora has been working on mainline support for RK3588 and RK3576 for a long time, and maintains a more detailed status tracker for the support of individual hardware blocks: https://gitlab.collabora.com/hardware-enablement/rockchip-3588/notes-for-rockchip-3576/-/blob/main/mainline-status.md
+### Open components
+
+These components are open source and used by default:
+
+- **Early boot boost and loaders:** Flipper builds do not use Rockchip `boost.bin` from [rkbin](https://github.com/flipperdevices/rkbin). Boost is replaced by the open-source [`rk3576-boost.c`](https://github.com/flipperdevices/u-boot/blob/rk3576/arch/arm/mach-rockchip/rk3576/rk3576-boost.c) in the U-Boot fork. Flipper loaders combine upstream U-Boot SPL with a specially packed Linux, initramfs, and TF-A FIT image, booted in Falcon mode over ATF. See [`build-uboot.sh`](https://github.com/flipperdevices/flipperone-linux-build-scripts/blob/dev/build-uboot.sh#L126-L193).
+- **TF-A (BL31):** Basic functions work (clock scaling, suspend/resume).
+- **U-Boot (SPL and proper):** [flipperdevices/u-boot](https://github.com/flipperdevices/u-boot), a fork of upstream U-Boot. Mainline U-Boot works with a few patches that are still in progress upstream.
+- **Linux kernel:** [flipper-linux-kernel](https://github.com/flipperdevices/flipper-linux-kernel), a fork of mainline Linux. Missing mainline features are listed under [Kernel and hardware support gaps](#kernel-and-hardware-support-gaps).
+- **Flipper OS and MCU:** [build scripts](https://github.com/flipperdevices/flipperone-linux-build-scripts), [boot menu](https://github.com/flipperdevices/flipperos-boot-menu), [installer](https://github.com/flipperdevices/flipperos-installer) and [installer initramfs](https://github.com/flipperdevices/flipperos-installer-initramfs), userspace tools, and [RP2350 MCU firmware](https://github.com/flipperdevices/flipperone-mcu-firmware).
+
+OP-TEE (BL32) is open source and has upstream RK3576 support in [platform_rk3576.c](https://github.com/OP-TEE/optee_os/blob/master/core/arch/arm/plat-rockchip/platform_rk3576.c). It is not currently used in Flipper builds: HUK, OTP, and crypto are not enabled yet, and including a TEE adds about 0.4 s to the boot time. See [flipperone-linux-build-scripts#57](https://github.com/flipperdevices/flipperone-linux-build-scripts/issues/57).
+
+### Closed components
+
+:::hint{type="warning"}
+**Flipper OS images are not blob-free yet.** Every Flipper One image includes closed MediaTek firmware for the onboard Wi-Fi and Bluetooth module and other non-free Debian firmware packages. Closed Rockchip binaries are limited to the Boot ROM in silicon, the DDR init blob, and the optional vendor BL31 build.
+:::
+
+<table isTableHeaderOn="true" columnWidths="170,490">
+  <tr>
+    <td><p><strong>Component</strong></p></td>
+    <td><p><strong>Status</strong></p></td>
+  </tr>
+  <tr>
+    <td><p>RK3576 Boot ROM</p></td>
+    <td><p>Closed and non-updatable. It runs first and loads the early bootloader from storage or enters MaskROM mode. See <a href="../hardware/RK3576-Boot-ROM.md">RK3576 boot ROM</a>.</p></td>
+  </tr>
+  <tr>
+    <td><p>DDR init (ddr.bin)</p></td>
+    <td><p>Closed binary from <a href="https://github.com/flipperdevices/rkbin">rkbin</a>, used as the external TPL by U-Boot SPL. It initializes the DDR memory controller and runs RAM training. Required in every image; no open replacement exists. Tracked in <a href="https://github.com/flipperdevices/flipperone-linux-build-scripts/issues/56">flipperone-linux-build-scripts#56</a>.</p></td>
+  </tr>
+  <tr>
+    <td><p>Rockchip BL31 (optional)</p></td>
+    <td><p>Closed binary from <a href="https://github.com/flipperdevices/rkbin">rkbin</a>, used only when building with USE_BL31=vendor. Default builds use open-source TF-A.</p></td>
+  </tr>
+  <tr>
+    <td><p>MediaTek MT7921AUN Wi-Fi and Bluetooth</p></td>
+    <td><p>Closed firmware from the Debian firmware-mediatek package, required for the onboard Wi-Fi 6E and Bluetooth 5.2 module. The open-source mt7921u and btusb drivers load it; no open firmware exists.</p></td>
+  </tr>
+  <tr>
+    <td><p>Other non-free Debian firmware packages</p></td>
+    <td><p>The firmware-misc-nonfree, firmware-realtek, and bluez-firmware packages are installed in every image. They provide firmware for additional hardware, such as Arm Mali CSF GPUs, Rockchip DisplayPort controllers, and Realtek and Broadcom network and Bluetooth devices.</p></td>
+  </tr>
+  <tr>
+    <td><p>Non-free Debian components</p></td>
+    <td><p><a href="https://github.com/flipperdevices/flipperone-linux-build-scripts/blob/dev/debian-rk3576-ospack.yaml">debian-rk3576-ospack.yaml</a> enables contrib, non-free, and non-free-firmware, so the root filesystem is not limited to free software.</p></td>
+  </tr>
+</table>
+
+:::hint{type="warning"}
+**Do not use Rockchip's MaskROM USB loader on Flipper One.** It is not part of the Flipper boot flow. Connecting with it can overwrite the Flipper UFS provisioning scheme without confirmation, and recovery requires re-running the open-source [Flipper OS installer](https://github.com/flipperdevices/flipperos-installer) from its [initramfs](https://github.com/flipperdevices/flipperos-installer-initramfs).
+:::
+
+Shared images also include Broadcom Wi-Fi/Bluetooth firmware and a BSP kernel 6.1 for other RK3576 boards; neither is used on Flipper One, and all Flipper One development is based on mainline.
+
+### Kernel and hardware support gaps
+
+The default mainline kernel supports many RK3576 hardware blocks, but some features are still missing or not fully enabled on Flipper One.
+
+<table isTableHeaderOn="true" columnWidths="170,490">
+  <tr>
+    <td><p><strong>Feature</strong></p></td>
+    <td><p><strong>Status</strong></p></td>
+  </tr>
+  <tr>
+    <td><p>NPU (6 TOPS)</p></td>
+    <td><p>Not supported for RK3576 in mainline Linux and Mesa yet. Basic Rocket and Teflon support exists for RK3588 and needs porting to RK3576. Tracked in <a href="https://github.com/flipperdevices/flipperone-linux-build-scripts/issues/55">flipperone-linux-build-scripts#55</a>.</p></td>
+  </tr>
+  <tr>
+    <td><p>Hardware video decoding</p></td>
+    <td><p>Supported in mainline Linux and enabled in Flipper images (H.264 and H.265 codecs). FFmpeg needs unmerged patches for V4L2 requests API support; Flipper builds apply them, but they are not in upstream FFmpeg yet. Tracked in <a href="https://github.com/flipperdevices/flipperone-linux-build-scripts/issues/13">flipperone-linux-build-scripts#13</a>.</p></td>
+  </tr>
+  <tr>
+    <td><p>Hardware video encoding</p></td>
+    <td><p>Not supported in mainline.</p></td>
+  </tr>
+  <tr>
+    <td><p>CSI camera</p></td>
+    <td><p>Supported in mainline Linux, but not yet enabled for the Flipper One, as that part of the board is still being refined.</p></td>
+  </tr>
+  <tr>
+    <td><p>PCIe suspend</p></td>
+    <td><p>Supported in mainline Linux. S0 power rails are not yet disabled by the PMIC at suspend, which needs further work.</p></td>
+  </tr>
+  <tr>
+    <td><p>Other niche peripherals</p></td>
+    <td><p>Some peripherals still need mainline work. See the <a href="https://gitlab.collabora.com/hardware-enablement/rockchip-3588/notes-for-rockchip-3576/-/blob/main/mainline-status.md">Collabora RK3576 mainline status tracker</a> for the per-block breakdown.</p></td>
+  </tr>
+</table>
 
 # How to contribute
 
