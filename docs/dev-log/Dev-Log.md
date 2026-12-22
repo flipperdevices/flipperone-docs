@@ -15,7 +15,7 @@ This is our regular Dev Log, where we share how Flipper One development is going
 
 All logs:
 
-- [#12: Onboard SDR, Wi-Fi scanner, and device locator](./12.md), how Flipper One shares a connection, monitors a test network, and uses the same chip as an experimental SDR receiver.
+- [#12: Built-in SDR: Detect, analyze, and decode radio signals](./12.md). See how Flipper One’s Wi-Fi chip can help you look for interference on a channel and decode live video from a toy car’s camera.
 
 - [#11: Making Flipper One truly portable:](./11.md) Up to 24 hours of battery life with Linux running, power consumption in different scenario, and the built-in Power Meter.
 
