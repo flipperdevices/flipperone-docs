@@ -19,7 +19,9 @@ Every pull request that changes `docs/` or `archbee.json` gets an automatic prev
 
 The preview is a static snapshot with scripts disabled. Pages, internal links, uploaded images, and videos work. Tabs show all panels at once. Search, the theme switch, and collapsible sidebar sections do not work. External pages such as the Altium schematic embeds load from their original site, and the newsletter form on the Welcome page is not included.
 
-The workflows are in `.github/workflows/preview-render.yml`, `preview-publish.yml`, and `preview-cleanup.yml`. The scripts are in `tools/preview/`. Previews require GitHub Pages to serve the `gh-pages` branch.
+The preview uses Archbee CLI v0.1.40, which fails to convert `docs/dev-log/8.md`. That page renders with an empty content area in previews; the live site is not affected.
+
+The workflows are in `.github/workflows/preview-render.yml`, `preview-publish.yml`, and `preview-cleanup.yml`. The scripts are in `tools/preview/`. Previews require GitHub Pages to serve the `gh-pages` branch. The first publish creates that branch; on a repository where Pages is not enabled yet, a maintainer enables it once (Settings, Pages, Deploy from a branch, `gh-pages`, root), and later pushes update the preview links.
 
 ## Install the Archbee CLI
 
