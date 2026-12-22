@@ -59,6 +59,13 @@ To install Flipper OS on UFS storage, use the [Flipper OS Installer](How-to-inst
 
 Each disk image is accompanied by a `.bmap` file that contains a map of the used data blocks. Using the `.img.zst` image together with the `.bmap` file speeds up the flashing process by skipping unused blocks.
 
+:::hint{type="info"}
+Two special target names aren't on the [Supported boards](Supported-boards.md) page:
+
+- **generic** — for RK3576 boards not yet supported by upstream U-Boot. Only SD card, eMMC, and serial console work.
+- **nobootloader** — no U-Boot included. For boards that already have a bootloader with BLS and Btrfs support.
+:::
+
 ***
 
 ## Public build server
