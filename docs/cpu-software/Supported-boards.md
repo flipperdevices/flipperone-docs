@@ -23,7 +23,7 @@ Prototype. Not for sale!
 - **Target name:** `flipper-one`.
 - **Boot priority:** UFS flash → SD card → USB (MaskROM).
 - **Switching to MaskROM mode:** From the MCU mode home screen, go to **Settings → MaskROM**.
-- **MaskROM USB port:** :inlineImage[]{src="https://api.archbee.com/api/optimize/3StCFqarJkJQZV-7N79yY/7BdCiDckZzDk-h4Qpo3E4_iconusbc.png" alt caption="usb-c icon"} USB-C1.
+- **MaskROM USB port:** :inlineImage[]{src="/files/icons/usb-c-port.png" alt caption="usb-c icon"} USB-C1.
 
 ***
 
@@ -40,7 +40,7 @@ Recommended board!
 - **Target name:** `sige5`.
 - **Boot priority:** eMMC flash → SD card → USB (MaskROM).
 - **Switching to MaskROM mode:** Hold the MASKROM button while powering on the board.
-- **MaskROM USB port:** :inlineImage[]{src="https://api.archbee.com/api/optimize/3StCFqarJkJQZV-7N79yY/7BdCiDckZzDk-h4Qpo3E4_iconusbc.png" alt caption="usb-c icon"} OTG USB-C.
+- **MaskROM USB port:** :inlineImage[]{src="/files/icons/usb-c-port.png" alt caption="usb-c icon"} OTG USB-C.
 - **Product documentation:** [Banana Pi BPI-M5 Pro](https://docs.banana-pi.org/en/BPI-M5/BananaPi_BPI-M5_Pro), [Armsom Sige5](https://docs.armsom.org/armsom-sige5)
 
 ***
@@ -54,7 +54,7 @@ Recommended board!
 - **Target name:** `roc-pc`.
 - **Boot priority:** eMMC flash → SD card → USB (MaskROM).
 - **Switching to MaskROM mode:** Hold the MASKROM button while powering on the board.
-- **MaskROM USB port:** :inlineImage[]{src="https://api.archbee.com/api/optimize/3StCFqarJkJQZV-7N79yY/7BdCiDckZzDk-h4Qpo3E4_iconusbc.png" alt caption="usb-c icon"} USB-C port.
+- **MaskROM USB port:** :inlineImage[]{src="/files/icons/usb-c-port.png" alt caption="usb-c icon"} USB-C port.
 - **Product documentation:** [https://wiki.t-firefly.com/en/ROC-RK3576-PC/](https://wiki.t-firefly.com/en/ROC-RK3576-PC/)
 
 ***
@@ -68,7 +68,7 @@ Recommended board!
 - **Target name:** `omni3576`.
 - **Boot priority:** eMMC flash → SD card → USB (MaskROM).
 - **Switching to MaskROM mode:** Connect the ADC0 pin to the GND pin while powering on the board.
-- **MaskROM USB port:** :inlineImage[]{src="https://api.archbee.com/api/optimize/3StCFqarJkJQZV-7N79yY/7BdCiDckZzDk-h4Qpo3E4_iconusbc.png" alt caption="usb-c icon"} USB-C port next to the HDMI port.
+- **MaskROM USB port:** :inlineImage[]{src="/files/icons/usb-c-port.png" alt caption="usb-c icon"} USB-C port next to the HDMI port.
 - **Product documentation:** [https://wiki.luckfox.com/Luckfox-Omni3576/Luckfox-Omni3576-quick-start](https://wiki.luckfox.com/Luckfox-Omni3576/Luckfox-Omni3576-quick-start)
 
 ***
@@ -82,7 +82,7 @@ Recommended board!
 - **Target name:** `rock-4d`.
 - **Boot priority:** FSPI0 flash → UFS flash → USB (MaskROM).
 - **Switching to MaskROM mode:** Hold the MaskROM button while powering on the board.
-- **MaskROM USB port:** :inlineImage[]{src="https://api.archbee.com/api/optimize/3StCFqarJkJQZV-7N79yY/L3nvkdJxbzOuHJHTQoP9R_icontopusb3.png" alt caption="usb-a icon"} Top USB-A 3.0 port.
+- **MaskROM USB port:** :inlineImage[]{src="/files/icons/usb-a-top-port.png" alt caption="usb-a icon"} Top USB-A 3.0 port.
 - **Product documentation:** [https://docs.radxa.com/en/rock4/rock4d](https://docs.radxa.com/en/rock4/rock4d)
 
 ***
@@ -98,8 +98,26 @@ Recommended board!
   - Boot mode switch in the FSPI position: FSPI1\_M1 flash → eMMC flash → USB (MaskROM).
   - Boot mode switch in the UFS/SD position: UFS flash → SD card → USB (MaskROM).
 - **Switching to MaskROM mode:** Hold the MASK button while powering on the board.
-- **MaskROM USB port:** :inlineImage[]{src="https://api.archbee.com/api/optimize/3StCFqarJkJQZV-7N79yY/L3nvkdJxbzOuHJHTQoP9R_icontopusb3.png" alt caption="usb-a icon"} Top USB-A 3.0 port.
+- **MaskROM USB port:** :inlineImage[]{src="/files/icons/usb-a-top-port.png" alt caption="usb-a icon"} Top USB-A 3.0 port.
 - **Product documentation:** [https://wiki.friendlyelec.com/wiki/index.php/NanoPi\_M5](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_M5)
+
+***
+
+## NanoPi R76S
+
+:::hint{type="info"}
+Tested by the community
+:::
+
+::Image[]{src="/files/pics/nanopi-r76s.jpg" size="30" position="center" alt="NanoPi R76S"}
+
+- ❌ No DisplayPort on USB-C.
+- ❌ USB-A to USB-A cable required for flashing via MaskROM mode.
+- **Target name:** `nanopi-r76s`.
+- **Boot priority:** eMMC flash → SD card → USB (MaskROM).
+- **Switching to MaskROM mode:** Hold the MASK button while powering on the board.
+- **MaskROM USB port:** :inlineImage[]{src="/files/icons/usb-a-port.png" alt caption="usb-a icon"} USB-A 3.0 port.
+- **Product documentation:** [https://wiki.friendlyelec.com/wiki/index.php/NanoPi\_R76S](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_R76S)
 
 ***
 
