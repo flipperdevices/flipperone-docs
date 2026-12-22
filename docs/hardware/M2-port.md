@@ -90,7 +90,7 @@ Tech specs:
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>FULL_CARD_POWER_OFF# (O)(0/1.8V or 3.3V)</p>
+      <p>FULL_CARD_POWER_OFF# (1.8V or 3.3V)</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>6</strong></p>
@@ -104,7 +104,7 @@ Tech specs:
   </tr>
   <tr>
     <td align="center">
-      <p>W_DISABLE1# (O)(0/1.8V/3.3V)</p>
+      <p>W_DISABLE1# (1.8V/3.3V)</p>
     </td>
     <td align="center">
       <p><strong>8</strong></p>
@@ -118,7 +118,7 @@ Tech specs:
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>GPIO_9/DAS/DSS (I/O)/LED_1# (I)(0/3.3V)</p>
+      <p>NC</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>10</strong></p>
@@ -146,7 +146,7 @@ Tech specs:
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>GPIO_5 (I/O)(0/1.8V)</p>
+      <p>SAI_SCLK / GPIO_5 (1.8V)</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>20</strong></p>
@@ -160,7 +160,7 @@ Tech specs:
   </tr>
   <tr>
     <td align="center">
-      <p>GPIO_6 (I/O)(0/1.8V)</p>
+      <p>SAI_SDO0 / GPIO_6 (1.8V)</p>
     </td>
     <td align="center">
       <p><strong>22</strong></p>
@@ -169,12 +169,12 @@ Tech specs:
       <p><strong>23</strong></p>
     </td>
     <td align="center">
-      <p>GPIO_11 (I/O)(0/1.8V)</p>
+      <p>GPIO_11 (1.8V)</p>
     </td>
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>GPIO_7 (I/O)(0/1.8V)</p>
+      <p>SAI_SDI0 / GPIO_7 (1.8V)</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>24</strong></p>
@@ -183,12 +183,12 @@ Tech specs:
       <p><strong>25</strong></p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>DPR (O)(0/1.8V)</p>
+      <p>DPR (1.8V)</p>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <p>GPIO_10 (I/O)(0/1.8V)</p>
+      <p>W_DISABLE2# / GPIO_10 (1.8V)</p>
     </td>
     <td align="center">
       <p><strong>26</strong></p>
@@ -202,7 +202,7 @@ Tech specs:
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>PLA_S2# (I)/GPIO_8 (I/O)(0/1.8V)</p>
+      <p>SAI_LRCK / GPIO_8 (1.8V)</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>28</strong></p>
@@ -211,12 +211,12 @@ Tech specs:
       <p><strong>29</strong></p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>PERn1/USB3.1-Rx-/SSIC-RxN</p>
+      <p>PERn1 / USB3.1-Rx-</p>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <p>UIM_RESET (I)</p>
+      <p>UIM_RESET</p>
     </td>
     <td align="center">
       <p><strong>30</strong></p>
@@ -225,12 +225,12 @@ Tech specs:
       <p><strong>31</strong></p>
     </td>
     <td align="center">
-      <p>PERp1/USB3.1-Rx+/SSIC-RxP</p>
+      <p>PERp1 / USB3.1-Rx+</p>
     </td>
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>UIM_CLK (I)</p>
+      <p>UIM_CLK</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>32</strong></p>
@@ -244,7 +244,7 @@ Tech specs:
   </tr>
   <tr>
     <td align="center">
-      <p>UIM_DATA (I/O)</p>
+      <p>UIM_DATA</p>
     </td>
     <td align="center">
       <p><strong>34</strong></p>
@@ -253,12 +253,12 @@ Tech specs:
       <p><strong>35</strong></p>
     </td>
     <td align="center">
-      <p>PETn1/USB3.1-Tx-/SSIC-TxN</p>
+      <p>PETn1 / USB3.1-Tx-</p>
     </td>
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>UIM_PWR (I)</p>
+      <p>UIM_PWR</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>36</strong></p>
@@ -267,12 +267,12 @@ Tech specs:
       <p><strong>37</strong></p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>PETp1/USB3.1-Tx+/SSIC-TxP</p>
+      <p>PETp1 / USB3.1-Tx+</p>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <p>DEVSLP (O)</p>
+      <p>DEVSLP</p>
     </td>
     <td align="center">
       <p><strong>38</strong></p>
@@ -286,7 +286,7 @@ Tech specs:
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>GPIO_0 (I/O)/SMB_CLK (I/O)/(0/1.8V)</p>
+      <p>SMB_CLK / GPIO_0 (1.8V)</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>40</strong></p>
@@ -295,12 +295,12 @@ Tech specs:
       <p><strong>41</strong></p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>PERn0/SATA-B+</p>
+      <p>PERn0 / SATA-B+</p>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <p>GPIO_1 (I/O)/SMB_DATA (I/O)/(0/1.8V)</p>
+      <p>SMB_DATA / GPIO_1 (1.8V)</p>
     </td>
     <td align="center">
       <p><strong>42</strong></p>
@@ -309,12 +309,12 @@ Tech specs:
       <p><strong>43</strong></p>
     </td>
     <td align="center">
-      <p>PERp0/SATA-B-</p>
+      <p>PERp0 / SATA-B-</p>
     </td>
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>GPIO_2 (I/O)/ALERT# (I)(0/1.8V)</p>
+      <p>SMB_ALERT# / GPIO_2 (1.8V)</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>44</strong></p>
@@ -328,7 +328,7 @@ Tech specs:
   </tr>
   <tr>
     <td align="center">
-      <p>GPIO_3 (I/O)(0/1.8V)</p>
+      <p>GPIO_3 (1.8V)</p>
     </td>
     <td align="center">
       <p><strong>46</strong></p>
@@ -337,12 +337,12 @@ Tech specs:
       <p><strong>47</strong></p>
     </td>
     <td align="center">
-      <p>PETn0/SATA-A-</p>
+      <p>PETn0 / SATA-A-</p>
     </td>
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>GPIO_4 (I/O)(0/1.8V)</p>
+      <p>GPIO_4 (1.8V)</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>48</strong></p>
@@ -351,12 +351,12 @@ Tech specs:
       <p><strong>49</strong></p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>PETp0/SATA-A+</p>
+      <p>PETp0 / SATA-A+</p>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <p>PERST# (O)(0/1.8V/3.3V)</p>
+      <p>PERST# (1.8V/3.3V)</p>
     </td>
     <td align="center">
       <p><strong>50</strong></p>
@@ -370,7 +370,7 @@ Tech specs:
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>CLKREQ# (I/O)(0/1.8V/3.3V)</p>
+      <p>CLKREQ# (1.8V/3.3V)</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>52</strong></p>
@@ -384,7 +384,7 @@ Tech specs:
   </tr>
   <tr>
     <td align="center">
-      <p>PEWAKE# (I/O)(0/1.8V/3.3V)</p>
+      <p>PEWAKE# (1.8V/3.3V)</p>
     </td>
     <td align="center">
       <p><strong>54</strong></p>
@@ -421,12 +421,12 @@ Tech specs:
       <p><strong>59</strong></p>
     </td>
     <td align="center">
-      <p>ANTCTL0 (I)(0/1.8V)</p>
+      <p>ANTCTL0 (1.8V)</p>
     </td>
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>COEX3 (I/O)(0/1.8V)</p>
+      <p>COEX3 (1.8V)</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>60</strong></p>
@@ -435,12 +435,12 @@ Tech specs:
       <p><strong>61</strong></p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>ANTCTL1 (I)(0/1.8V)</p>
+      <p>ANTCTL1 (1.8V)</p>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <p>COEX_TXD (O)(0/1.8V)</p>
+      <p>COEX_TXD (1.8V)</p>
     </td>
     <td align="center">
       <p><strong>62</strong></p>
@@ -449,12 +449,12 @@ Tech specs:
       <p><strong>63</strong></p>
     </td>
     <td align="center">
-      <p>ANTCTL2 (I)(0/1.8V)</p>
+      <p>ANTCTL2 (1.8V)</p>
     </td>
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>COEX_RXD (I)(0/1.8V)</p>
+      <p>COEX_RXD (1.8V)</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>64</strong></p>
@@ -463,12 +463,12 @@ Tech specs:
       <p><strong>65</strong></p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>ANTCTL3 (I)(0/1.8V)</p>
+      <p>ANTCTL3 (1.8V)</p>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <p>SIM DETECT (O)</p>
+      <p>SIM DETECT</p>
     </td>
     <td align="center">
       <p><strong>66</strong></p>
@@ -477,12 +477,12 @@ Tech specs:
       <p><strong>67</strong></p>
     </td>
     <td align="center">
-      <p>RESET# (O)(0/1.8V)</p>
+      <p>RESET# (1.8V)</p>
     </td>
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>SUSCLK (O)(0/1.8V/3.3V)</p>
+      <p>SUSCLK (1.8V/3.3V)</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>68</strong></p>
@@ -496,7 +496,7 @@ Tech specs:
   </tr>
   <tr>
     <td align="center">
-      <p>3.3 V/VBAT</p>
+      <p>3.3 V / VBAT</p>
     </td>
     <td align="center">
       <p><strong>70</strong></p>
@@ -510,7 +510,7 @@ Tech specs:
   </tr>
   <tr>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>3.3 V/VBAT</p>
+      <p>3.3 V / VBAT</p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
       <p><strong>72</strong></p>
@@ -519,12 +519,12 @@ Tech specs:
       <p><strong>73</strong></p>
     </td>
     <td lightBackgroundColor="#f0f7ff" align="center">
-      <p>VIO_CFG (I) or GND</p>
+      <p>NC</p>
     </td>
   </tr>
   <tr>
     <td align="center">
-      <p>3.3 V/VBAT</p>
+      <p>3.3 V / VBAT</p>
     </td>
     <td align="center">
       <p><strong>74</strong></p>
