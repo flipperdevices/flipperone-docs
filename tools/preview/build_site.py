@@ -52,26 +52,29 @@ ALLOWED_MEDIA_HOSTS = {"cdn.flipperzero.one"}
 ALLOWED_IMAGE_HOSTS = {
     "api.archbee.com", "app.archbee.com", "cdn.flipper.net",
     "cdn.flipperzero.one", "cdn.images.archbee.com", "images.unsplash.com",
-    "raw.githubusercontent.com",
 }
+RAW_GITHUB_HOST = "raw.githubusercontent.com"
 
 MAX_PAGES = 500
 MAX_PAGE_BYTES = 5_000_000
 
-IMAGE_SRC = " ".join(f"https://{host}" for host in sorted(ALLOWED_IMAGE_HOSTS))
-CSP = "; ".join([
-    "default-src 'none'",
-    "script-src 'none'",
-    "object-src 'none'",
-    "base-uri 'none'",
-    "form-action 'none'",
-    "connect-src 'none'",
-    f"img-src {IMAGE_SRC} data:",
-    "media-src https://cdn.flipperzero.one",
-    "frame-src https://personal-viewer.365.altium.com",
-    "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com https://fonts.googleapis.com",
-    "font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com https://unpkg.com data:",
-])
+
+def build_csp(asset_repo: str) -> str:
+    image_sources = [f"https://{host}" for host in sorted(ALLOWED_IMAGE_HOSTS)]
+    image_sources.append(f"https://{RAW_GITHUB_HOST}/{asset_repo}/")
+    return "; ".join([
+        "default-src 'none'",
+        "script-src 'none'",
+        "object-src 'none'",
+        "base-uri 'none'",
+        "form-action 'none'",
+        "connect-src 'none'",
+        f"img-src {' '.join(image_sources)} data:",
+        "media-src https://cdn.flipperzero.one",
+        "frame-src https://personal-viewer.365.altium.com",
+        "style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://unpkg.com https://fonts.googleapis.com",
+        "font-src https://fonts.gstatic.com https://cdnjs.cloudflare.com https://unpkg.com data:",
+    ])
 
 OVERRIDE_CSS = """
 .docs-preview-banner{background:#16181d;color:#f5f6f8;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:8px 16px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;border-bottom:3px solid #ff8200}
@@ -81,11 +84,6 @@ body{opacity:1!important}
 [role="tabpanel"]{display:block!important}
 """
 
-SAFE_BOOLEAN_ATTRS = {
-    "controls", "muted", "loop", "autoplay", "playsinline", "allowfullscreen",
-    "open", "disabled",
-}
-
 
 def parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
@@ -94,14 +92,17 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     parser.add_argument("--pr", required=True, type=int, help="Pull request number")
     parser.add_argument("--sha", required=True, help="Head commit of the pull request")
     parser.add_argument("--repo", default=REPO, help="GitHub repository (owner/name)")
+    parser.add_argument("--asset-repo", default=REPO,
+                        help="GitHub repository (owner/name) that hosts the uploaded files at --sha")
     parser.add_argument("--landing", default="Welcome", help="Route served at the preview root")
     args = parser.parse_args(argv)
     if args.pr <= 0:
         parser.error("--pr must be positive")
     if not re.fullmatch(r"[0-9a-f]{40}", args.sha):
         parser.error("--sha must be a 40 character lowercase commit SHA")
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", args.repo):
-        parser.error("--repo must look like owner/name")
+    for name, value in (("--repo", args.repo), ("--asset-repo", args.asset_repo)):
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", value):
+            parser.error(f"{name} must look like owner/name")
     return args
 
 
@@ -138,20 +139,15 @@ class PageSanitizer(HTMLParser):
         routes: dict[str, Path],
         prefix: str,
         asset_base: str,
-        repo: str,
-        pr: int,
-        sha: str,
+        asset_repo: str,
     ) -> None:
         super().__init__(convert_charrefs=True)
         self.route = route
         self.landing = landing
-        self.route_names = list(routes)
         self.route_lookup = {name.casefold(): name for name in routes}
         self.prefix = prefix
         self.asset_base = asset_base
-        self.repo = repo
-        self.pr = pr
-        self.sha = sha
+        self.asset_repo = asset_repo
 
         self.current_dir = prefix if route == landing else f"{prefix}/{route}"
         self.title_parts: list[str] = []
@@ -203,8 +199,12 @@ class PageSanitizer(HTMLParser):
         host = (parsed.hostname or "").lower()
         if parsed.scheme in ("http", "https"):
             if host not in ("localhost", "127.0.0.1", "::1"):
-                if parsed.scheme == "https" and host in ALLOWED_IMAGE_HOSTS:
-                    return src
+                if parsed.scheme == "https":
+                    if host in ALLOWED_IMAGE_HOSTS:
+                        return src
+                    raw_prefix = f"/{self.asset_repo.casefold()}/"
+                    if host == RAW_GITHUB_HOST and parsed.path.casefold().startswith(raw_prefix):
+                        return src
                 return None
             path = unquote(parsed.path)
         elif parsed.scheme == "":
@@ -254,7 +254,8 @@ class PageSanitizer(HTMLParser):
             suffix += "#" + parsed.fragment
 
         if decoded.startswith(("/api/assets/files/", "/files/")):
-            return self._asset_from_path(decoded)
+            asset = self._asset_from_path(decoded)
+            return asset + suffix if asset else None
 
         route_path = decoded.lstrip("/").rstrip("/")
         route = None
@@ -302,7 +303,7 @@ class PageSanitizer(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if self.skip_depth:
-            if tag not in VOID_TAGS and tag not in ("script", "style"):
+            if tag not in VOID_TAGS:
                 self.skip_depth += 1
             return
         attr_map = {name.lower(): (value or "") for name, value in attrs}
@@ -312,7 +313,7 @@ class PageSanitizer(HTMLParser):
         if tag == "body":
             self.in_body = True
             return
-        if tag == "title":
+        if tag == "title" and not self.in_body:
             self.in_title = True
             return
         if tag == "style":
@@ -378,7 +379,7 @@ class PageSanitizer(HTMLParser):
             return
 
         if tag == "a":
-            attrs_out = self._attrs(attrs, keep={"class", "style", "title", "role", "target"})
+            attrs_out = self._attrs(attrs, keep={"class", "style", "title", "role"})
             href = attr_map.get("href", "")
             target_attr = ""
             if attr_map.get("target", "") == "_blank":
@@ -423,12 +424,12 @@ class PageSanitizer(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         if self.skip_depth:
-            if tag not in VOID_TAGS and tag not in ("script", "style"):
+            if tag not in VOID_TAGS:
                 self.skip_depth -= 1
             return
         if tag in ("html", "head", "body"):
             return
-        if tag == "title":
+        if tag == "title" and self.in_title:
             self.in_title = False
             return
         if tag == "style":
@@ -485,6 +486,7 @@ def render_page(
     routes: dict[str, Path],
     prefix: str,
     asset_base: str,
+    asset_repo: str,
     repo: str,
     pr: int,
     sha: str,
@@ -495,9 +497,7 @@ def render_page(
         routes=routes,
         prefix=prefix,
         asset_base=asset_base,
-        repo=repo,
-        pr=pr,
-        sha=sha,
+        asset_repo=asset_repo,
     )
     parser.feed(raw_html)
     parser.close()
@@ -530,7 +530,7 @@ def render_page(
     }
 
 
-def assemble_document(page: dict[str, object], current_dir: str, prefix: str) -> str:
+def assemble_document(page: dict[str, object], current_dir: str, prefix: str, csp: str) -> str:
     title = html.escape(str(page["title"]), quote=False)
     assets_dir = posixpath.relpath(f"{prefix}/assets", current_dir)
     stylesheet_href = f"{assets_dir}/preview.css"
@@ -538,7 +538,7 @@ def assemble_document(page: dict[str, object], current_dir: str, prefix: str) ->
         '<meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         '<meta name="robots" content="noindex">',
-        f'<meta http-equiv="Content-Security-Policy" content="{html.escape(CSP, quote=True)}">',
+        f'<meta http-equiv="Content-Security-Policy" content="{html.escape(csp, quote=True)}">',
         f"<title>{title}</title>",
     ]
     for href in page["stylesheets"]:  # type: ignore[union-attr]
@@ -561,7 +561,8 @@ def main(argv: list[str]) -> int:
     routes = find_pages(pages_dir)
     landing = args.landing if args.landing in routes else sorted(routes)[0]
     prefix = f"pr/{args.pr}"
-    asset_base = f"https://raw.githubusercontent.com/{args.repo}/{args.sha}/docs/files/"
+    asset_base = f"https://raw.githubusercontent.com/{args.asset_repo}/{args.sha}/docs/files/"
+    csp = build_csp(args.asset_repo)
     output_root = output_dir.resolve()
 
     pages: list[dict[str, object]] = []
@@ -583,6 +584,7 @@ def main(argv: list[str]) -> int:
             routes=routes,
             prefix=prefix,
             asset_base=asset_base,
+            asset_repo=args.asset_repo,
             repo=args.repo,
             pr=args.pr,
             sha=args.sha,
@@ -611,7 +613,7 @@ def main(argv: list[str]) -> int:
     for page in pages:
         route = str(page["route"])
         current_dir = prefix if route == landing else f"{prefix}/{route}"
-        document = assemble_document(page, current_dir, prefix)
+        document = assemble_document(page, current_dir, prefix, csp)
         if route == landing:
             target = output_dir / prefix / "index.html"
         else:
