@@ -11,7 +11,7 @@ This page explains how to debug the MCU firmware from Visual Studio Code with th
 The MCU firmware repository contains the complete VS Code setup in the `vscode_template` folder, including the FreeRTOS debug configurations. The repository documentation is the source of truth for this setup: [VSCode.md](https://github.com/flipperdevices/flipperone-mcu-firmware/blob/dev/docs/VSCode.md) and [Debugging.md](https://github.com/flipperdevices/flipperone-mcu-firmware/blob/dev/docs/Debugging.md).
 
 :::hint{type="info"}
-You don't need a separate FreeRTOS plugin. The Cortex-Debug extension supports FreeRTOS thread awareness, and the template enables it with `"rtos": "FreeRTOS"` in the `Debug (FreeRTOS)` configurations.
+You don’t need a separate FreeRTOS plugin. The Cortex-Debug extension supports FreeRTOS thread awareness, and the template enables it with `"rtos": "FreeRTOS"` in the `Debug (FreeRTOS)` configurations.
 :::
 
 ## What you need
@@ -38,7 +38,13 @@ Open a terminal at the repository root and run the command for your shell:
 
 VS Code finds the toolchain through the `.toolchain` link, without the environment from `fbtenv`.
 
+On Linux, the toolchain needs `libudev1`. To use the Debug Probe without root, also install the udev rules from the [toolchain README](https://github.com/flipperdevices/flipperone-mcu-toolchain#host-requirements).
+
 ## Set up VS Code
+
+:::hint{type="info"}
+The [How to build firmware](How-to-build-firmware.md) page describes the Raspberry Pi Pico Project extension flow. The repository now ships the `vscode_template` folder, which contains the CMake presets, tasks, and debug configurations used on this page.
+:::
 
 :::::WorkflowBlock
 ::::WorkflowBlockItem
@@ -102,7 +108,7 @@ Click **Start Debugging** (`F5`). VS Code builds the firmware, flashes it to slo
 Use **Continue** (`F5`), **Step Over** (`F10`), **Step Into** (`F11`), **Step Out** (`Shift+F11`), and **Pause** (`F6`). To set a breakpoint, click to the left of a line number in the source code.
 
 :::hint{type="warning"}
-Cores left halted by a debugger make Flipper One look frozen. When a debug session ends, the debugger detaches and lets both cores run. If the device stays frozen, run the `f1_resume` helper from `debug/flipperone-mcu.cfg` in OpenOCD, or start a new debug session and continue.
+Cores left halted by a debugger make Flipper One look frozen. When a debug session ends, the debugger detaches and lets both cores run. If the device stays frozen, run `monitor f1_resume` in the gdb console (the Debug Console in VS Code), or start a new debug session and continue.
 :::
 
 ## Inspect FreeRTOS tasks
@@ -114,7 +120,7 @@ With **Debug (FreeRTOS)** or **Debug Attach (FreeRTOS)** active, the debugger re
 - Set a breakpoint in a task and continue. When the breakpoint stops the firmware, select the task in the Threads view to see where it stopped.
 - The **Flipper One Logs** output channel shows the log from the MCU over RTT.
 
-FreeRTOS thread awareness comes from Cortex-Debug. The template enables it with `"rtos": "FreeRTOS"` in the two FreeRTOS configurations. Other FreeRTOS guides use a separate RTOS plugin or a debug view extension; this setup doesn't need one. If you change the launch configurations, keep `"rtos": "FreeRTOS"` in the FreeRTOS variants.
+FreeRTOS thread awareness comes from Cortex-Debug. The template enables it with `"rtos": "FreeRTOS"` in the two FreeRTOS configurations. If you edit the launch configurations, keep this line in the FreeRTOS variants.
 
 ## Source paths
 
@@ -130,7 +136,7 @@ Keep these lines when you edit the launch configurations. When you start gdb by 
 
 ## Crashes
 
-The firmware doesn't reboot after a crash. It prints a crash report to the log and halts, and nothing from the report survives a reset. Keep the log open in the **Flipper One Logs** channel or run the debugger while you test code that can crash. The [Debugging guide](https://github.com/flipperdevices/flipperone-mcu-firmware/blob/dev/docs/Debugging.md#crashes) in the repository explains the report format and how to map it to source lines.
+The firmware doesn’t reboot after a crash. It prints a crash report to the log and halts, and nothing from the report survives a reset. Keep a debug session attached so the log stays visible in the **Flipper One Logs** channel, or run OpenOCD and gdb, while you test code that can crash. The [Debugging guide](https://github.com/flipperdevices/flipperone-mcu-firmware/blob/dev/docs/Debugging.md#crashes) in the repository explains the report format and how to map it to source lines.
 
 ## Debug without VS Code
 
