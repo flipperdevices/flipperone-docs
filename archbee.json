@@ -421,6 +421,12 @@
                 "isCategory": false,
                 "path": "testing/user-stories/Ethernet-WiFi-Hostpot.md",
                 "children": []
+              },
+              {
+                "categoryName": "Watching YouTube in a browser",
+                "isCategory": false,
+                "path": "testing/user-stories/Watching-Youtube.md",
+                "children": []
               }
             ]
           },
