@@ -3,11 +3,11 @@ title: How to install a Linux image
 slug: cpu-software/how-to-install-linux-image
 ---
 
-Flipper OS can be installed on many Rockchip RK3576-based boards, including commercially available ones (see [supported boards](Supported-boards.md) page).
+Flipper OS can be installed on many Rockchip RK3576-based boards, including commercially available ones (see the [Supported Boards](Supported-boards.md) page).
 
 There are two ways to install Flipper OS:
 
-- [Using Flipper OS Installer](#install-os-using-flipper-os-installer) — a tool that runs on the device, downloads official Flipper OS images and profiles, and installs them to microSD card or UFS storage.
+- [Using Flipper OS Installer](#install-os-using-flipper-os-installer) — a tool that runs on the device and installs Flipper OS to its storage. You control it from a web interface on your PC over USB.
 - [By writing an OS image to a microSD card](#write-an-os-image-to-a-microsd-card) using a card reader.
 
 :::hint{type="info"}
@@ -22,13 +22,8 @@ For example, Flipper One uses the following boot order: UFS → SD card → USB.
 You'll need:
 
 * Flipper One or another supported board.
-* A Linux (Debian) or macOS PC to load the OS Installer onto the board.
-* A USB-C cable to connect the device to your PC.
-* An Ethernet cable with internet access.
-
-For boards other than Flipper One, you'll also need:
-* An HDMI monitor.
-* A USB keyboard.
+* A Linux (Debian) or macOS PC with internet access.
+* A USB cable to connect the board to your PC. The cable type depends on the board's MaskROM USB port, see [Supported Boards](Supported-boards.md).
 
 ‎ 
 
@@ -94,6 +89,8 @@ Run rockusb to verify that it works:
 
 ### Step 2. Run Flipper OS Installer on your board
 
+Before you start, find your board on the [Supported Boards](Supported-boards.md) page. You'll need its target name, MaskROM USB port, and the method for switching to MaskROM mode.
+
 :::::WorkflowBlock
 :::WorkflowBlockItem
 Go to the [installer build artifacts](https://dl-linux-images.flipp.dev/falcon-installer/#sort=mtime.desc&full=1) page and select the latest installer build (the first item in the list).
@@ -101,23 +98,18 @@ Go to the [installer build artifacts](https://dl-linux-images.flipp.dev/falcon-i
 
 :::WorkflowBlockItem
 Click your board's target name and download `installer-falcon-loader.bin`.
-If you don't know the target name, check [Supported Boards](Supported-boards.md).
 :::
 
 :::WorkflowBlockItem
-Connect the cables:
-* **Flipper One**: Disconnect the HDMI monitor, if connected.
-* **Other boards**: Connect an HDMI monitor and USB keyboard.
-* Connect the board to your PC via its MaskROM USB port. If unsure which port to use, check [Supported Boards](Supported-boards.md).
-* Connect the board to a LAN with internet access.
+Connect the board to your PC via its **MaskROM USB port**.
 :::
 
 :::WorkflowBlockItem
-Put the board into MaskROM mode as described in [Supported Boards](Supported-boards.md).
+Put the board into **MaskROM mode**.
 :::
 
 :::WorkflowBlockItem
-On your PC list connected devices in MaskROM mode:
+On your PC, list connected devices in MaskROM mode:
 `rockusb list`
 
 If no devices are listed, check the USB connection and port, re-enter MaskROM mode, and run the command again.
@@ -129,84 +121,9 @@ To upload and run the Flipper OS Installer on your device, run the command on yo
 :::
 
 :::WorkflowBlockItem
-Flipper OS Installer UI will appear:
-* **Flipper One:** On the device screen. Use the buttons to navigate.
-* **Other boards:** On the HDMI monitor. Use a USB keyboard to navigate. The keys work as follows:
+Keep the USB cable connected. Wait about 5 seconds for the installer to start. The board will create a virtual network over USB and run the installer's web interface.
 
-<table isTableHeaderOn="true" columnWidths="200,200">
-  <tr>
-    <td align="center">
-      <p><strong>Key on Flipper One</strong></p>
-    </td>
-    <td align="center">
-      <p><strong>Key on USB keyboard</strong></p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <p>D-pad Ok button</p>
-    </td>
-    <td>
-      <p>↵ Enter</p>
-    </td>
-  </tr>
-  <tr>
-    <td lightBackgroundColor="#f0f7ff">
-      <p>D-pad arrow buttons</p>
-    </td>
-    <td lightBackgroundColor="#f0f7ff">
-      <p>← ↑ → ↓ Arrow buttons</p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <p>Back button</p>
-    </td>
-    <td>
-      <p>⌫ Backspace</p>
-    </td>
-  </tr>
-  <tr>
-    <td lightBackgroundColor="#f0f7ff">
-      <p>Esc button</p>
-    </td>
-    <td lightBackgroundColor="#f0f7ff">
-      <p>Z</p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <p>View button</p>
-    </td>
-    <td>
-      <p>X</p>
-    </td>
-  </tr>
-  <tr>
-    <td lightBackgroundColor="#f0f7ff">
-      <p>Power button</p>
-    </td>
-    <td lightBackgroundColor="#f0f7ff">
-      <p>C</p>
-    </td>
-  </tr>
-  <tr>
-    <td>
-      <p>Edit button</p>
-    </td>
-    <td>
-      <p>V</p>
-    </td>
-  </tr>
-  <tr>
-    <td lightBackgroundColor="#f0f7ff">
-      <p>Run button</p>
-    </td>
-    <td lightBackgroundColor="#f0f7ff">
-      <p>B</p>
-    </td>
-  </tr>
-</table>
+On your PC, open [http://192.168.241.1/](http://192.168.241.1/) in a browser. The **FlipperOS Installer** page will appear.
 :::
 
 :::::
@@ -215,45 +132,56 @@ Flipper OS Installer UI will appear:
 
 ### Step 3. Install the OS
 
-::Image[]{src="files/pics/flipper-os-installer-ui.png" size="100" position="center"}
+:::hint{type="danger"}
+**All data on the selected storage device will be erased during installation!**
+:::
 
-In the Flipper OS Installer, do the following:
+Flipper OS is installed from an update bundle: a single archive with the OS, its profiles, and bootloaders. Update bundles are universal and work on all supported boards.
 
 :::::WorkflowBlock
 ::::WorkflowBlockItem
-In **Source**, select the OS release branch:
+In a browser on your PC, go to the [Flipper Update Server](https://update.flipper.net.flipp.dev/flipper-one/) website and click a release channel:
 
-* `Release` — Stable and tested builds.
-* `Release candidate` — Builds ready for final testing before release.
-* `Nightly` — Latest daily builds.
-* `Dev` — Builds in active development.
-
-After selecting a branch, choose an OS build from the list.
+* `release` — Stable and tested builds.
+* `release-candidate` — Builds ready for final testing before release.
+* `nightly` — Latest daily builds.
+* `dev` — Builds in active development.
 ::::
 
 ::::WorkflowBlockItem
-In **Device**, select the storage device to install the OS on:
-* `/dev/mmcblk0 [eMMC]` — microSD card.
-* `/dev/sda [UFS]` — UFS storage.
-
-If UFS is present but lacks the required hardware partitions (logical units) for the Flipper OS installation, you will need to select `Reprovision UFS` first. **Reprovisioning will erase all data on the UFS storage!**
+On the release channel page, click the build you want to install. Builds are sorted by date, with the latest one at the top of the list.
 ::::
 
 ::::WorkflowBlockItem
-In **Profiles**, select the official OS profiles to install. The `Minimal` profile is always installed. Other profiles are optional.
+On the build page, click the `flipperone-update-[Build].tar.zst` file (about 2.2 GiB) to download the update bundle. For example, `flipperone-update-20261224-1ffbad3-nightly-199.tar.zst`.
 
-See [OS profiles and snapshots](profiles.md) for more information about OS profiles.
+The browser will save the file to your PC. You'll upload it to the board in the next step.
+
+You don't need to unpack the archive or download any other files from this page.
 ::::
 
 ::::WorkflowBlockItem
-In **Fetch**, select how the installer downloads and verifies the OS image:
+Return to the installer's web interface at [http://192.168.241.1/](http://192.168.241.1/) and set the installation options:
 
-* `Download & verify` (more reliable, but slower) — Downloads the entire image, verifies its integrity, and writes it to storage.
-* `Stream` (faster, but less reliable) — Writes the image while downloading. Each block is verified before being written, but a verification failure only generates warnings in the installation log.
+::Image[]{src="files/pics/flipper-os-installer-web-ui.png" size="70" position="center" caption="Web interface of Flipper OS Installer"}
+
+* **Target device** — The storage device to install the OS on (usually eMMC/UFS storage or a microSD card). Check the storage type and capacity in the list to select the right one.
+* **Profiles** — The [OS profiles](profiles.md) to install. Available options:
+  * `all` — All profiles from the bundle (default).
+  * `none` — Only the base profile. It is always installed.
+  * Comma-separated profile names, for example `Router, TV-Media-Box`.
+* **Reprovision UFS if its layout differs from the FlipperOS scheme** — Select this option when installing the OS on UFS storage that has never been used with Flipper OS. **Reprovisioning will erase all data on the UFS storage!**
+* **Update bundle** — Click **Choose file** and select the `.tar.zst` file you downloaded to your PC.
 ::::
 
 ::::WorkflowBlockItem
-Press **Install** and wait for the installation to complete. Then press **Reboot**.
+Click **Install** and wait until the bundle is uploaded and installed. Do not disconnect the USB cable or power off the board during this process. You can follow the progress in the log in the installer's web interface.
+::::
+
+::::WorkflowBlockItem
+When the **Installed** message appears, click **Reboot**. The board will boot into the installed OS, and the installer's web interface will no longer be available.
+
+::Image[]{src="files/pics/flipper-os-installer-web-ui-installed.png" size="70" position="center"}
 ::::
 :::::
 
