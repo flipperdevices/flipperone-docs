@@ -1,0 +1,260 @@
+---
+title: JTAG debugging
+slug: hardware/jtag
+docTags: 
+---
+
+The JTAG port gives you low-level control of the Flipper One CPU (RK3576) from your computer. You can stop the CPU cores, read their registers and memory, and see what the kernel is doing even when the serial console is silent.
+
+The port has no connector of its own. It shares pins with the microSD card slot, so you reach it with a small adapter shaped like a microSD card.
+
+:::hint{type="info"}
+This page is about the CPU. To debug the MCU (RP2350), use the [Flipper One Debug Probe](/hardware/Debug-probe.md).
+:::
+
+## What you need
+
+- Flipper One running Linux
+- [Flipper One JTAG adapter](https://flipper.365.altium.com/designs/EBD8E33A-5DF6-4865-B62F-057A21428890#design)
+- USB debug adapter based on the FT2232HL chip. This guide uses the [FT2232HL Board V3.6](https://github.com/arm8686/FT2232HL-Board)
+- Three jumper wires
+- Multimeter
+- Computer with OpenOCD. This guide uses macOS
+
+## How the JTAG port works
+
+### JTAG or SWD
+
+Rockchip calls this port JTAG, and its pins are named `jtag_tck` and `jtag_tms`. In practice, it works as Serial Wire Debug (SWD), a two-wire interface from Arm:
+
+- **SWCLK** — clock, driven by the debug adapter
+- **SWDIO** — data, sent in both directions over one wire
+
+Classic four-wire JTAG needs two more signals, TDI and TDO. The RK3576 doesn’t have them on these pins.
+
+### Pins shared with the microSD slot
+
+Two microSD data lines double as the debug port:
+
+| microSD contact | microSD signal | RK3576 pin | Debug signal |
+| --- | --- | --- | --- |
+| 1 | DAT2 | `GPIO2_A2` | SWCLK |
+| 2 | DAT3 | `GPIO2_A3` | SWDIO |
+
+Each pin can do only one job at a time. While it works as a debug pin, the slot can’t read microSD cards.
+
+### How the pins switch
+
+The RK3576 can switch these pins on its own. When the `force_jtag` bit is set and no card is detected, they become debug pins. When a card is inserted, they go back to the microSD controller.
+
+Flipper One doesn’t use this automatic mode. Both U-Boot and the Linux kernel clear `force_jtag` during boot, which also keeps the debug port closed in normal use. Later in this guide, we [switch the pins by hand](./#step-3-open-the-debug-port).
+
+## JTAG adapter
+
+The adapter is a small board that brings the microSD contacts out to a 4-pin header. You can view its schematic, PCB layout, and 3D model in the [JTAG adapter project on Altium 365](https://flipper.365.altium.com/designs/EBD8E33A-5DF6-4865-B62F-057A21428890#design).
+
+![JTAG adapter for the microSD slot. The dashed area is the cutout](/files/pics/jtag-adapter-cutout.png "JTAG adapter for the microSD slot. The dashed area is the cutout")
+
+| Header pin | Label | Connected to |
+| --- | --- | --- |
+| 1 | VDD_3V3/1V8 | Voltage output from the slot |
+| 2 | D3 - SWDIO / TMS | DAT3 |
+| 3 | D2 - SWCLK / TCK | DAT2 |
+| 4 | GND | Ground |
+
+### What the cutout is for
+
+A microSD slot has a small card-detect switch. A regular card presses it when fully inserted, which tells the system that a card is present.
+
+The JTAG adapter must stay invisible to that switch. If the switch is pressed:
+
+- In automatic mode, the RK3576 takes the pins away from the debug port
+- Linux sees a card and tries to talk to it over the same pins
+
+That’s why one corner of the adapter is missing. The board slides in and touches the contacts, but there’s nothing in the place where a card would press the switch.
+
+:::hint{type="warning"}
+A regular microSD breakout board has no cutout and presses the switch, so it isn’t suitable for this port.
+:::
+
+### VDD pin and SB1 jumper
+
+The VDD pin is an **output**. Some debug adapters use it to learn the voltage of the target. The SB1 solder jumper selects what they see:
+
+- **3.3 V** directly from the slot — default
+- **1.8 V** from the regulator on the adapter
+
+SB1 changes only the VDD pin. It doesn’t change the voltage on SWDIO and SWCLK, which is set by Flipper One.
+
+![JTAG adapter schematic](/files/pics/jtag-adapter-schematic.png "JTAG adapter schematic")
+
+## Connect the hardware
+
+### Step 1. Check the voltage
+
+The FT2232HL board uses 3.3 V signals, so the pins must be at 3.3 V too.
+
+:::::WorkflowBlock
+:::WorkflowBlockItem
+Turn off Flipper One and insert the JTAG adapter into the microSD slot. Don’t connect anything to its header yet.
+:::
+
+:::WorkflowBlockItem
+Turn on Flipper One and wait until Linux boots.
+:::
+
+:::WorkflowBlockItem
+Measure the DC voltage between **GND** and **D2**, then between **GND** and **D3**. Both should be about 3.3 V.
+:::
+:::::
+
+:::hint{type="danger"}
+Don’t connect the FT2232HL board if you see 1.8 V or 0 V. Driving 3.3 V into such pins can damage the CPU.
+:::
+
+In [MaskROM mode](/cpu-software/Maskrom-mode.md), we measured about 0 V on both pins, so don’t use the debug port in this mode.
+
+### Step 2. Connect the FT2232HL board
+
+:::::WorkflowBlock
+:::WorkflowBlockItem
+Disconnect the FT2232HL board from USB.
+:::
+
+:::WorkflowBlockItem
+Put the **J6** jumper cap on both J6 pins. SWDIO uses one wire for both directions, but the FT2232HL has separate pins for sending and receiving. J6 joins them through an 820 Ω resistor.
+:::
+
+:::WorkflowBlockItem
+Connect the wires in this order:
+
+| JTAG adapter | CN4 pin on the FT2232HL board |
+| --- | --- |
+| GND | 4 |
+| D2 - SWCLK | 9 |
+| D3 - SWDIO | 5 |
+| VDD | Not connected |
+:::
+
+:::WorkflowBlockItem
+With Linux running on Flipper One, connect the FT2232HL board to your computer via USB.
+:::
+:::::
+
+![CN4 connector and J6 jumper. In this photo, the J6 cap is on one pin only: move it one pin to the left](/files/pics/jtag-ft2232hl-cn4.jpg "CN4 connector and J6 jumper. In this photo, the J6 cap is on one pin only: move it one pin to the left")
+
+:::hint{type="info"}
+Don’t use CN4 pin 7 (TMS). It’s the usual place for SWDIO, but OpenOCD doesn’t use it with FT2232HL chips.
+:::
+
+:::hint{type="warning"}
+Always disconnect the FT2232HL board from USB **before** you turn off, reboot, or suspend Flipper One. The microSD pins can lose power in these states.
+:::
+
+## Set up the software
+
+### Step 1. Install OpenOCD
+
+[OpenOCD](https://openocd.org) connects debug adapters to CPUs. RK3576 support was [added to OpenOCD in October 2026](https://review.openocd.org/c/openocd/+/9567) and isn’t part of release 0.12.0, so install the development version:
+
+```bash
+brew install --HEAD open-ocd
+```
+
+### Step 2. Create the config file
+
+Save this as `f1-ft2232h.cfg`:
+
+```tcl
+adapter driver ftdi
+adapter usb vid_pid 0x0403 0x6010
+
+# CN4 is connected to channel B
+ftdi channel 1
+
+ftdi layout_init 0x0000 0x000b
+ftdi layout_signal SWD_EN -data 0
+# Release SWDIO while the CPU is answering
+ftdi layout_signal SWDIO_OE -data 0
+
+transport select swd
+source [find target/rockchip/rk3576.cfg]
+
+# Low speed for jumper wires
+adapter speed 1000
+```
+
+### Step 3. Open the debug port
+
+Run these commands **on Flipper One**. Both settings last until the next reboot.
+
+Switch the two microSD pins to the debug port:
+
+```bash
+sudo busybox devmem 0x26044040 32 0xff009900
+```
+
+Keep idle CPU cores powered. Linux turns them off to save energy, and OpenOCD can’t talk to a core that is off:
+
+```bash
+echo 1 | sudo tee /sys/devices/system/cpu/cpu*/cpuidle/state1/disable
+```
+
+### Step 4. Connect to the CPU
+
+Run on your computer:
+
+```bash
+openocd -f f1-ft2232h.cfg
+```
+
+If everything works, you’ll see these lines:
+
+```
+Info : SWD DPIDR 0x2ba01477 DPv1
+Info : rk3576.lcore0: hardware has 6 breakpoints, 4 watchpoints
+Info : [rk3576.lcore0] Examination succeed
+```
+
+On macOS, OpenOCD also shows the `libusb_detach_kernel_driver() failed` warning. You can ignore it.
+
+## Stop and resume the CPU
+
+Leave OpenOCD running and open its console in another terminal:
+
+```bash
+nc localhost 4444
+```
+
+Then stop core 0, read its program counter, and let it continue:
+
+```
+halt
+reg pc
+resume
+```
+
+OpenOCD prepares only core 0 at startup. To add another core, run `arp_examine` for it, for example:
+
+```
+rk3576.lcore1 arp_examine
+```
+
+The Cortex-A53 cores are `lcore0`-`lcore3`, and the Cortex-A72 cores are `bcore4`-`bcore7`. After that, `halt` and `resume` work on all added cores together.
+
+:::hint{type="warning"}
+Linux doesn’t run on a stopped core. In our tests, it kept working after all eight cores were stopped for 0.3 seconds. We haven’t tested longer stops: they may freeze or reboot the device.
+:::
+
+## Troubleshooting
+
+| Problem | What to check |
+| --- | --- |
+| `Error connecting DP: cannot read IDR` | Run the `devmem` command again after every reboot. Check the wires and the J6 jumper |
+| `Examination failed` | Turn off CPU idle as described in [Step 3](./#step-3-open-the-debug-port) |
+| OpenOCD can’t find the adapter | Check the USB cable. The board should have USB ID `0403:6010` |
+| microSD card isn’t detected | Remove the JTAG adapter and reboot Flipper One |
+
+## What we haven’t tested yet
+
+This guide was tested on Flipper One rev. F0B1C2 with Linux 7.4.0-rc6. We haven’t tried GDB, breakpoints, step-by-step execution, or debugging U-Boot yet.
