@@ -185,6 +185,12 @@ When the **Installed** message appears, click **Reboot**. The board will boot in
 ::::
 :::::
 
+:::hint{type="success"}
+**The system will boot without a GUI**
+
+By default, Flipper OS boots into the `Basic` profile, which has no desktop environment. If you connect a monitor, you'll see a terminal. To boot into a profile with a GUI, see [How to switch the OS profile](#how-to-switch-the-os-profile).
+:::
+
 ***
 
 ## Write an OS image to a microSD card
@@ -241,6 +247,54 @@ The RK3576 boots from storage devices according to their boot priority. For exam
 
 If UFS contains a bootable OS, the device will boot from UFS instead of the microSD card. To make the UFS storage unbootable, see [How to erase the bootloader on UFS](#how-to-erase-the-bootloader-on-ufs).
 :::
+
+:::hint{type="success"}
+**The system will boot without a GUI**
+
+By default, Flipper OS boots into the `Basic` profile, which has no desktop environment. If you connect a monitor, you'll see a terminal. To boot into a profile with a GUI, see [How to switch the OS profile](#how-to-switch-the-os-profile).
+:::
+
+***
+
+## How to switch the OS profile
+
+After installation, Flipper OS boots into the `Basic` profile by default. The way to switch to another [OS profile](profiles.md), for example `Desktop-Computer`, depends on your board:
+
+* **Flipper One**: Select the profile in the boot menu using the device's screen and buttons.
+* **Other boards**: Use the FlipCTL Remote Control web interface, as described below.
+
+‎ 
+
+To switch the profile in FlipCTL Remote Control:
+
+:::::WorkflowBlock
+::::WorkflowBlockItem
+Connect the board to your PC via USB.
+::::
+
+::::WorkflowBlockItem
+On your PC, open [http://10.0.0.1:8899/](http://10.0.0.1:8899/) in a browser. The **FlipCTL Remote Control** page will appear.
+
+::Image[]{src="files/pics/flipctl-remote-control-basic-profile.png" size="80" position="center" caption="FlipCTL Remote Control with the Basic profile running"}
+
+To control the interface, click the buttons on the virtual device or use your PC keyboard. To view the keyboard shortcuts, turn on **Show controls** in the top-left corner.
+::::
+
+::::WorkflowBlockItem
+Press the :inlineImage[]{src="/files/icons/dpad-ok-button.png"} **Ok** button.
+::::
+
+::::WorkflowBlockItem
+Go to **Settings → System → OS profiles**.
+::::
+
+::::WorkflowBlockItem
+Select the profile you want to boot into.
+::::
+:::::
+
+In the **OS profiles** menu, you can also set the default boot profile, change profile settings, and clone, rename, or delete profiles. Built-in profiles can't be deleted.
+
 ***
 
 ## How to erase the bootloader on UFS
