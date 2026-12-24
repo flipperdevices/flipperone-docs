@@ -205,6 +205,12 @@
             "children": []
           },
           {
+            "categoryName": "JTAG debugging",
+            "isCategory": false,
+            "path": "hardware/JTAG.md",
+            "children": []
+          },
+          {
             "categoryName": "Rockchip RK3576 reference",
             "isCategory": false,
             "path": "hardware/Rockchip-RK3576.md",
