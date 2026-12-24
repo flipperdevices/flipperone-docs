@@ -260,7 +260,7 @@ By default, Flipper OS boots into the `Basic` profile, which has no desktop envi
 
 After installation, Flipper OS boots into the `Basic` profile by default. The way to switch to another [OS profile](profiles.md), for example `Desktop-Computer`, depends on your board:
 
-* **Flipper One**: Select the profile in the boot menu using the device's screen and buttons.
+* **Flipper One**: Select the profile in the boot menu using the device's screen and buttons, or use the FlipCTL Remote Control web interface.
 * **Other boards**: Use the FlipCTL Remote Control web interface, as described below.
 
 ‎ 
@@ -269,7 +269,7 @@ To switch the profile in FlipCTL Remote Control:
 
 :::::WorkflowBlock
 ::::WorkflowBlockItem
-Connect the board to your PC via USB.
+Connect the board to your PC via the device's main USB port (USB-C1 on Flipper One).
 ::::
 
 ::::WorkflowBlockItem
