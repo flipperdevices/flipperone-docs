@@ -47,7 +47,7 @@ Each pin can do only one job at a time. While it works as a debug pin, the slot 
 
 The RK3576 can switch these pins on its own. When the `force_jtag` bit is set and no card is detected, they become debug pins. When a card is inserted, they go back to the microSD controller.
 
-Flipper One doesn’t use this automatic mode. Both U-Boot and the Linux kernel clear `force_jtag` during boot, which also keeps the debug port closed in normal use. Later in this guide, we [switch the pins by hand](./#step-3-open-the-debug-port).
+In [MaskROM mode](/cpu-software/Maskrom-mode.md), the debug port is open by itself, because nothing has changed these settings since the CPU reset. During a normal boot, both U-Boot and the Linux kernel clear `force_jtag`, which closes the port. To use it under Linux, we [switch the pins by hand](./#step-3-open-the-debug-port).
 
 ## JTAG adapter
 
@@ -109,10 +109,10 @@ Measure the DC voltage between **GND** and **D2**, then between **GND** and **D3
 :::::
 
 :::hint{type="danger"}
-Don’t connect the FT2232HL board if you see 1.8 V or 0 V. Driving 3.3 V into such pins can damage the CPU.
+Under Linux, don’t connect the FT2232HL board if you see 1.8 V or 0 V. Driving 3.3 V into such pins can damage the CPU.
 :::
 
-In [MaskROM mode](/cpu-software/Maskrom-mode.md), we measured about 0 V on both pins, so don’t use the debug port in this mode.
+In [MaskROM mode](/cpu-software/Maskrom-mode.md), both pins read about 0 V even though the debug port is open and works. See [Debug in MaskROM mode](./#debug-in-maskrom-mode).
 
 ### Step 2. Connect the FT2232HL board
 
@@ -148,7 +148,7 @@ Don’t use CN4 pin 7 (TMS). It’s the usual place for SWDIO, but OpenOCD doesn
 :::
 
 :::hint{type="warning"}
-Always disconnect the FT2232HL board from USB **before** you turn off, reboot, or suspend Flipper One. The microSD pins can lose power in these states.
+Always disconnect the FT2232HL board from USB **before** you turn off or suspend Flipper One. The microSD pins can lose power in these states. We left the board connected while rebooting into MaskROM mode many times, and both test devices kept working.
 :::
 
 ## Set up the software
@@ -246,6 +246,64 @@ The Cortex-A53 cores are `lcore0`-`lcore3`, and the Cortex-A72 cores are `bcore4
 Linux doesn’t run on a stopped core. In our tests, it kept working after all eight cores were stopped for 0.3 seconds. We haven’t tested longer stops: they may freeze or reboot the device.
 :::
 
+## Debug in MaskROM mode
+
+In MaskROM mode, you can stop the CPU before any of your code runs. This lets you debug the earliest boot stages, such as the DDR trainer.
+
+You don’t need the `devmem` and CPU idle commands here: the port is already open. Only core 0 is running, so use a config with just this core. Save it as `f1-maskrom-core0.cfg`:
+
+```tcl
+adapter driver ftdi
+adapter usb vid_pid 0x0403 0x6010
+ftdi channel 1
+ftdi layout_init 0x0000 0x000b
+ftdi layout_signal SWD_EN -data 0
+ftdi layout_signal SWDIO_OE -data 0
+
+transport select swd
+adapter speed 1000
+
+swd newdap rk cpu -expected-id 0x2ba01477
+dap create rk.dap -tap rk.cpu
+target create rk.apb mem_ap -dap rk.dap -ap-num 0
+cti create cti0 -dap rk.dap -baseaddr 0x81018000 -ap-num 0
+target create core0 aarch64 -dap rk.dap -coreid 0 -cti cti0 -dbgbase 0x81010000
+targets core0
+```
+
+To stop at the first instruction of the DDR trainer:
+
+:::::WorkflowBlock
+:::WorkflowBlockItem
+Put Flipper One into [MaskROM mode](/cpu-software/Maskrom-mode.md) and run `openocd -f f1-maskrom-core0.cfg`.
+:::
+
+:::WorkflowBlockItem
+In the OpenOCD console, stop the core, set a hardware breakpoint at the address where the trainer is loaded, and let the core continue:
+
+```
+halt
+bp 0x3ff81000 4 hw
+resume
+```
+:::
+
+:::WorkflowBlockItem
+Upload the loader, for example with `rkdeveloptool db`. The core stops at the breakpoint, and the upload waits until you resume it.
+:::
+
+:::WorkflowBlockItem
+Remove the breakpoint before stepping, otherwise the core stays on the same instruction:
+
+```
+rbp 0x3ff81000
+step
+```
+:::
+:::::
+
+The port closes when U-Boot or Linux starts, so OpenOCD loses the connection at that point.
+
 ## Troubleshooting
 
 | Problem | What to check |
@@ -257,4 +315,6 @@ Linux doesn’t run on a stopped core. In our tests, it kept working after all e
 
 ## What we haven’t tested yet
 
-This guide was tested on Flipper One rev. F0B1C2 with Linux 7.4.0-rc6. We haven’t tried GDB, breakpoints, step-by-step execution, or debugging U-Boot yet.
+The Linux part of this guide was tested on Flipper One rev. F0B1C2 with Linux 7.4.0-rc6, and the MaskROM part on rev. F0B1C2 and F0B0C1. Hardware breakpoints and step-by-step execution work in MaskROM mode.
+
+We haven’t tried GDB, breakpoints under Linux, or debugging U-Boot yet. We also haven’t measured the supply voltage of the microSD pins in MaskROM mode.
