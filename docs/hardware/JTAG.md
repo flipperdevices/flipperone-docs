@@ -132,13 +132,65 @@ Always disconnect the FT2232HL board from USB **before** you turn off or suspend
 
 ## Set up the software
 
-### Step 1. Install OpenOCD
+### Step 1. Install OpenOCD on macOS
 
-[OpenOCD](https://openocd.org) connects debug adapters to CPUs. RK3576 support was [added to OpenOCD in October 2026](https://review.openocd.org/c/openocd/+/9567) and isn’t part of release 0.12.0, so install the development version:
+[OpenOCD](https://openocd.org) connects debug adapters to CPUs. RK3576 support was [added to OpenOCD in October 2026](https://review.openocd.org/c/openocd/+/9567) and isn’t part of release 0.12.0, so you need the development version. [Homebrew](https://brew.sh) builds it from source.
+
+:::::WorkflowBlock
+:::WorkflowBlockItem
+Install the Xcode Command Line Tools, if you don’t have them yet:
+
+```bash
+xcode-select --install
+```
+:::
+
+:::WorkflowBlockItem
+Install [Homebrew](https://brew.sh), if you don’t have it yet.
+:::
+
+:::WorkflowBlockItem
+If you already have the release version of OpenOCD, remove it:
+
+```bash
+brew uninstall open-ocd
+```
+:::
+
+:::WorkflowBlockItem
+Install the development version:
 
 ```bash
 brew install --HEAD open-ocd
 ```
+:::
+
+:::WorkflowBlockItem
+Check the version. It should contain `+dev`, for example `0.12.0+dev-03000-g3afb6b912`:
+
+```bash
+openocd --version
+```
+:::
+
+:::WorkflowBlockItem
+Check that this version supports the RK3576. The command should print the path to the file:
+
+```bash
+ls "$(brew --prefix)/share/openocd/scripts/target/rockchip/rk3576.cfg"
+```
+:::
+
+:::WorkflowBlockItem
+With the FT2232HL board connected to your Mac, check that macOS sees it. You don’t need to install a driver. The command should list two ports, one for each channel of the chip:
+
+```bash
+ls /dev/cu.usbserial-*
+```
+:::
+:::::
+
+To update OpenOCD later, run `brew upgrade --fetch-HEAD open-ocd`.
 
 ### Step 2. Create the config file
 
@@ -195,7 +247,7 @@ Info : rk3576.lcore0: hardware has 6 breakpoints, 4 watchpoints
 Info : [rk3576.lcore0] Examination succeed
 ```
 
-On macOS, OpenOCD also shows the `libusb_detach_kernel_driver() failed` warning. You can ignore it.
+On macOS, OpenOCD also shows the `libusb_detach_kernel_driver() failed` warning. You can ignore it. To stop OpenOCD, press **Ctrl+C**.
 
 ## Stop and resume the CPU
 
@@ -290,10 +342,11 @@ The port closes when U-Boot or Linux starts, so OpenOCD loses the connection at 
 | `Error connecting DP: cannot read IDR` | Run the `devmem` command again after every reboot. Check the wires and the J6 jumper |
 | `Examination failed` | Turn off CPU idle as described in [Step 3](./#step-3-open-the-debug-port) |
 | OpenOCD can’t find the adapter | Check the USB cable. The board should have USB ID `0403:6010` |
+| `Can't find target/rockchip/rk3576.cfg` | You have the release version of OpenOCD. Install the development version as described in [Step 1](./#step-1-install-openocd-on-macos) |
 | microSD card isn’t detected | Remove the JTAG adapter and reboot Flipper One |
 
 ## What we haven’t tested yet
 
-The Linux part of this guide was tested on Flipper One rev. F0B1C2 with Linux 7.4.0-rc6, and the MaskROM part on rev. F0B1C2 and F0B0C1. Hardware breakpoints and step-by-step execution work in MaskROM mode.
+This guide was tested on macOS 27.3 (Apple silicon) with Flipper One rev. F0B1C2 and F0B0C1, under Linux (7.4.0-rc6 and 7.4.0) and in MaskROM mode. Hardware breakpoints and step-by-step execution work in MaskROM mode.
 
 We haven’t tried GDB, breakpoints under Linux, or debugging U-Boot yet.
