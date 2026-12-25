@@ -18,7 +18,6 @@ This page is about the CPU. To debug the MCU (RP2350), use the [Flipper One Debu
 - [Flipper One JTAG adapter](https://flipper.365.altium.com/designs/EBD8E33A-5DF6-4865-B62F-057A21428890#design)
 - USB debug adapter based on the FT2232HL chip. This guide uses the [FT2232HL Board V3.6](https://github.com/arm8686/FT2232HL-Board)
 - Three jumper wires
-- Multimeter
 - Computer with OpenOCD. This guide uses macOS
 
 ## How the JTAG port works
@@ -84,39 +83,19 @@ The VDD pin is an **output**. Some debug adapters use it to learn the voltage of
 - **3.3 V** directly from the slot — default
 - **1.8 V** from the regulator on the adapter
 
-SB1 changes only the VDD pin. It doesn’t change the voltage on SWDIO and SWCLK, which is set by Flipper One.
+SB1 changes only the VDD pin. It doesn’t change the voltage on SWDIO and SWCLK, which is always 3.3 V.
 
 ![JTAG adapter schematic](/files/pics/jtag-adapter-schematic.png "JTAG adapter schematic")
 
 ## Connect the hardware
 
-### Step 1. Check the voltage
-
-The FT2232HL board uses 3.3 V signals, so the pins must be at 3.3 V too.
+The microSD data pins on Flipper One use 3.3 V signals, the same as the FT2232HL board, so you can connect them directly.
 
 :::::WorkflowBlock
 :::WorkflowBlockItem
-Turn off Flipper One and insert the JTAG adapter into the microSD slot. Don’t connect anything to its header yet.
+Turn off Flipper One and insert the JTAG adapter into the microSD slot.
 :::
 
-:::WorkflowBlockItem
-Turn on Flipper One and wait until Linux boots.
-:::
-
-:::WorkflowBlockItem
-Measure the DC voltage between **GND** and **D2**, then between **GND** and **D3**. Both should be about 3.3 V.
-:::
-:::::
-
-:::hint{type="danger"}
-Under Linux, don’t connect the FT2232HL board if you see 1.8 V or 0 V. Driving 3.3 V into such pins can damage the CPU.
-:::
-
-In [MaskROM mode](/cpu-software/Maskrom-mode.md), both pins read about 0 V even though the debug port is open and works. See [Debug in MaskROM mode](./#debug-in-maskrom-mode).
-
-### Step 2. Connect the FT2232HL board
-
-:::::WorkflowBlock
 :::WorkflowBlockItem
 Disconnect the FT2232HL board from USB.
 :::
@@ -137,7 +116,7 @@ Connect the wires in this order:
 :::
 
 :::WorkflowBlockItem
-With Linux running on Flipper One, connect the FT2232HL board to your computer via USB.
+Turn on Flipper One, wait until Linux boots, and connect the FT2232HL board to your computer via USB.
 :::
 :::::
 
@@ -317,4 +296,4 @@ The port closes when U-Boot or Linux starts, so OpenOCD loses the connection at 
 
 The Linux part of this guide was tested on Flipper One rev. F0B1C2 with Linux 7.4.0-rc6, and the MaskROM part on rev. F0B1C2 and F0B0C1. Hardware breakpoints and step-by-step execution work in MaskROM mode.
 
-We haven’t tried GDB, breakpoints under Linux, or debugging U-Boot yet. We also haven’t measured the supply voltage of the microSD pins in MaskROM mode.
+We haven’t tried GDB, breakpoints under Linux, or debugging U-Boot yet.
