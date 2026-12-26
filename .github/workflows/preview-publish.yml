@@ -1,0 +1,165 @@
+name: Publish docs preview
+
+on:
+  workflow_run:
+    workflows: ["Render docs preview"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: docs-preview-${{ github.event.workflow_run.head_repository.full_name }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.repository == 'flipperdevices/flipperone-docs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      # Use the trusted scripts from the default branch. The rendered pages
+      # from the pull request are handled as untrusted input by build_site.py.
+      - name: Checkout repository scripts
+        uses: actions/checkout@v6
+        with:
+          ref: public-release
+          persist-credentials: false
+
+      - name: Resolve pull request
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPO_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          PR_FROM_EVENT: ${{ github.event.workflow_run.pull_requests[0].number }}
+        run: |
+          set -euo pipefail
+          pr="${PR_FROM_EVENT:-}"
+          # workflow_run.pull_requests is empty for pull requests from forks,
+          # so find the open pull request by its head owner and branch first.
+          if [ -z "$pr" ] && [ -n "$HEAD_REPO_OWNER" ] && [ -n "$HEAD_BRANCH" ]; then
+            pr=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+              -f state=open -f "head=${HEAD_REPO_OWNER}:${HEAD_BRANCH}" \
+              --jq '.[0].number // empty')
+          fi
+          if [ -z "$pr" ]; then
+            pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/pulls" \
+              --jq '[.[] | select(.state == "open")][0].number // empty')
+          fi
+          if [ -z "$pr" ]; then
+            echo "No open pull request found for commit $HEAD_SHA. Skipping."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          state_and_sha=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr" \
+            --jq '.state + " " + .head.sha')
+          if [ "$state_and_sha" != "open $HEAD_SHA" ]; then
+            echo "Pull request #$pr is not at commit $HEAD_SHA anymore. Skipping stale build."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "number=$pr" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Download rendered pages
+        if: steps.pr.outputs.skip == 'false'
+        uses: actions/download-artifact@v8
+        with:
+          name: docs-preview
+          path: artifact
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Build static preview
+        if: steps.pr.outputs.skip == 'false'
+        env:
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          HEAD_REPO: ${{ github.event.workflow_run.head_repository.full_name }}
+        run: |
+          set -euo pipefail
+          python3 tools/preview/build_site.py \
+            --pages artifact \
+            --output site \
+            --pr "$PR_NUMBER" \
+            --sha "$HEAD_SHA" \
+            --asset-repo "${HEAD_REPO:-flipperdevices/flipperone-docs}"
+
+      - name: Push preview to gh-pages
+        if: steps.pr.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          work="$RUNNER_TEMP/gh-pages"
+          for attempt in 1 2 3 4 5; do
+            rm -rf "$work"
+            mkdir -p "$work"
+            cd "$work"
+            git init -q
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            if git fetch -q --depth=1 "$remote" gh-pages 2>/dev/null; then
+              git checkout -q -B gh-pages FETCH_HEAD
+            else
+              git checkout -q --orphan gh-pages
+            fi
+            find . -mindepth 1 -maxdepth 1 ! -name .git ! -name pr -exec rm -rf {} +
+            mkdir -p pr
+            rm -rf "pr/$PR_NUMBER"
+            cp -r "$GITHUB_WORKSPACE/site/pr/$PR_NUMBER" "pr/$PR_NUMBER"
+            git add -A
+            if git diff --cached --quiet; then
+              echo "Preview is unchanged."
+              exit 0
+            fi
+            git commit -q -m "Update docs preview for PR #${PR_NUMBER} (${HEAD_SHA:0:7})"
+            if git push -q "$remote" HEAD:gh-pages; then
+              exit 0
+            fi
+            echo "Push failed (attempt $attempt), retrying..."
+            cd "$GITHUB_WORKSPACE"
+            sleep $((attempt * 5))
+          done
+          echo "Could not push the preview to gh-pages." >&2
+          exit 1
+
+      - name: Update pull request comment
+        if: steps.pr.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.number }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          repo_lc=$(printf '%s' "$GITHUB_REPOSITORY" | tr '[:upper:]' '[:lower:]')
+          owner="${repo_lc%%/*}"
+          name="${repo_lc##*/}"
+          url="https://${owner}.github.io/${name}/pr/${PR_NUMBER}/"
+          body=$(cat <<EOF
+          <!-- docs-preview -->
+          Docs preview: ${url}
+
+          Built from commit ${HEAD_SHA:0:7}. The preview is a static snapshot with scripts disabled: tabs show all panels, and search, the theme switch and collapsible sidebar sections do not work. Links between docs pages, uploaded images and videos work. The preview updates on every push and is removed when this pull request closes.
+          EOF
+          )
+          comment_id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq '.[] | select(.body | startswith("<!-- docs-preview -->")) | .id' | head -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" \
+              -f body="$body" > /dev/null
+          else
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+              -f body="$body" > /dev/null
+          fi
