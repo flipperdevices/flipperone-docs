@@ -51,3 +51,10 @@ qFlipper Hub is an independent companion app designed to mirror and control a co
 
 - Author: ANTONiO-eagle
 - GitHub: https://github.com/ANTONiO-eagle/qflipper-hub
+
+### TETRA Decoder
+
+A receive-only decoder for Terrestrial Trunked Radio (TETRA) that lets radio enthusiasts use Flipper One with a USB software-defined radio to find networks, follow calls and messages, and listen to unencrypted speech. It doesn’t decrypt or transmit anything, and testing with real receivers and on physical Flipper One hardware is still pending.
+
+- Author: [@Kryptoxic](https://github.com/Kryptoxic)
+- GitHub: https://github.com/Kryptoxic/flipperone-tetra-decoder
