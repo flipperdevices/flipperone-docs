@@ -505,7 +505,7 @@ Archbee supports two table formats.
 
 ## Code & syntax highlighting
 
-Fenced block with language:
+Code block with JavaScript syntax highlighting:
 
 ````markdown
 ```javascript
@@ -521,7 +521,23 @@ function greet(name) {
 }
 ```
 
-​
+Code block with Slint syntax highlighting:
+
+````markdown
+```slint
+export component MenuItem inherits Rectangle {
+    in property <string> label: "Network";
+    Text { text: root.label; }
+}
+```
+````
+
+```slint
+export component MenuItem inherits Rectangle {
+    in property <string> label: "Network";
+    Text { text: root.label; }
+}
+```
 
 Diff block:
 
@@ -537,7 +553,7 @@ Diff block:
 - Removed line
 ```
 
-Supported language tags: `markdown`, `html`, `javascript`, `typescript`, `python`, `bash`, `c`, `cpp`, `json`, `yaml`, `diff`, `tex`, `mermaid`, and more.
+Supported language tags: `markdown`, `html`, `javascript`, `typescript`, `python`, `bash`, `c`, `cpp`, `slint`, `json`, `yaml`, `diff`, `tex`, `mermaid`, and more.
 
 ***
 
