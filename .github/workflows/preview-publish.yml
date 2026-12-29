@@ -46,13 +46,31 @@ jobs:
           # workflow_run.pull_requests is empty for pull requests from forks,
           # so find the open pull request by its head owner and branch first.
           if [ -z "$pr" ] && [ -n "$HEAD_REPO_OWNER" ] && [ -n "$HEAD_BRANCH" ]; then
-            pr=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
+            matches=$(gh api --method GET "repos/$GITHUB_REPOSITORY/pulls" \
               -f state=open -f "head=${HEAD_REPO_OWNER}:${HEAD_BRANCH}" \
-              --jq '.[0].number // empty')
+              --jq "[.[] | select(.state == \"open\" and .head.sha == \"$HEAD_SHA\") | .number]")
+            count=$(printf '%s' "$matches" | jq 'length')
+            if [ "$count" -gt 1 ]; then
+              echo "Multiple open pull requests found for ${HEAD_REPO_OWNER}:${HEAD_BRANCH} at commit $HEAD_SHA. Skipping."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ "$count" -eq 1 ]; then
+              pr=$(printf '%s' "$matches" | jq -r '.[0]')
+            fi
           fi
           if [ -z "$pr" ]; then
-            pr=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/pulls" \
-              --jq '[.[] | select(.state == "open")][0].number // empty')
+            matches=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/pulls" \
+              --jq "[.[] | select(.state == \"open\" and .head.sha == \"$HEAD_SHA\") | .number]")
+            count=$(printf '%s' "$matches" | jq 'length')
+            if [ "$count" -gt 1 ]; then
+              echo "Multiple open pull requests found for commit $HEAD_SHA. Skipping."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            if [ "$count" -eq 1 ]; then
+              pr=$(printf '%s' "$matches" | jq -r '.[0]')
+            fi
           fi
           if [ -z "$pr" ]; then
             echo "No open pull request found for commit $HEAD_SHA. Skipping."
