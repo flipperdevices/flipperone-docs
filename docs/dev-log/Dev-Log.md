@@ -15,7 +15,7 @@ This is our regular Dev Log, where we share how Flipper One development is going
 
 All logs:
 
-- [#12: Free SDR in Flipper One](./12.md), Radio Detector, FPV Receiver and Wi-Fi monitor mode.
+- [#12: Unexpected SDR, Wi-Fi Analyzer, and hidden camera locator in Flipper One](./12.md): Wi-Fi and Bluetooth chipset capabilities, including SDR mode that we didn't expect.
 
 - [#11: Making Flipper One truly portable:](./11.md) Up to 24 hours of battery life with Linux running, power consumption in different scenario, and the built-in Power Meter.
 
