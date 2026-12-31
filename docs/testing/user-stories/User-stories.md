@@ -11,3 +11,6 @@ User stories are scenarios that describe how a real user interacts with the devi
 
 ## Router
 * [Ethernet to Wi-Fi hotspot](./Ethernet-WiFi-Hostpot.md)
+
+## Desktop
+* [Watching YouTube in a browser](./Watching-Youtube.md)
