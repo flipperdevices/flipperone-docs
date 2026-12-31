@@ -1,0 +1,77 @@
+name: Render docs preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - "docs/**"
+      - "archbee.json"
+      - "tools/preview/**"
+      - ".github/workflows/preview-render.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-preview-render-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      # 0.1.41 and later npm releases of the CLI do not include the production
+      # build of the preview server, so `archbee dev` stops with "Could not find
+      # a production build in the './.next' directory". Pin 0.1.40 until a fixed
+      # release is available.
+      - name: Install Archbee CLI
+        run: npm install --global @archbee/cli@0.1.40
+
+      - name: Install Playwright
+        run: |
+          set -euo pipefail
+          npm ci --prefix tools/preview --no-audit --no-fund
+          tools/preview/node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Start preview server
+        run: |
+          set -euo pipefail
+          archbee dev --no-open --port 3000 > "$RUNNER_TEMP/archbee-dev.log" 2>&1 &
+          for _ in $(seq 1 60); do
+            if curl -fsS -o /dev/null http://localhost:3000/; then
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Preview server did not start:" >&2
+          cat "$RUNNER_TEMP/archbee-dev.log" >&2
+          exit 1
+
+      - name: Render docs pages
+        run: |
+          set -euo pipefail
+          node tools/preview/snapshot.mjs \
+            --base-url http://localhost:3000 \
+            --docs docs \
+            --out "$RUNNER_TEMP/preview/pages"
+
+      - name: Upload rendered pages
+        uses: actions/upload-artifact@v7
+        with:
+          name: docs-preview
+          path: ${{ runner.temp }}/preview/pages
+          retention-days: 3
+          if-no-files-found: error

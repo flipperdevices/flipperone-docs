@@ -1,0 +1,9 @@
+{
+  "name": "docs-preview",
+  "private": true,
+  "type": "module",
+  "description": "Renders a static snapshot of the docs for pull request previews",
+  "dependencies": {
+    "playwright": "1.49.1"
+  }
+}

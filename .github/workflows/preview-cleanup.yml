@@ -1,0 +1,71 @@
+name: Remove docs preview
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: docs-preview-${{ github.event.pull_request.head.repo.full_name }}-${{ github.event.pull_request.head.ref }}
+  cancel-in-progress: false
+
+jobs:
+  remove:
+    if: github.repository == 'flipperdevices/flipperone-docs'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      # This workflow never checks out pull request code. It only removes the
+      # preview directory and edits the bot comment.
+      - name: Delete preview pages and update comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          work="$RUNNER_TEMP/gh-pages"
+          removed=false
+          for attempt in 1 2 3 4 5; do
+            rm -rf "$work"
+            mkdir -p "$work"
+            cd "$work"
+            git init -q
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            if ! git fetch -q --depth=1 "$remote" gh-pages 2>/dev/null; then
+              echo "gh-pages branch does not exist. Nothing to remove."
+              exit 0
+            fi
+            git checkout -q -B gh-pages FETCH_HEAD
+            if [ ! -d "pr/$PR_NUMBER" ]; then
+              echo "No preview directory for pull request #$PR_NUMBER."
+              exit 0
+            fi
+            rm -rf "pr/$PR_NUMBER"
+            git add -A
+            git commit -q -m "Remove docs preview for PR #${PR_NUMBER}"
+            if git push -q "$remote" HEAD:gh-pages; then
+              removed=true
+              break
+            fi
+            echo "Push failed (attempt $attempt), retrying..."
+            cd "$GITHUB_WORKSPACE"
+            sleep $((attempt * 5))
+          done
+          if [ "$removed" != "true" ]; then
+            echo "Could not update gh-pages." >&2
+            exit 1
+          fi
+          cd "$GITHUB_WORKSPACE"
+          comment_id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR_NUMBER/comments" \
+            --jq '.[] | select(.body | startswith("<!-- docs-preview -->")) | .id' | head -n 1)
+          if [ -n "$comment_id" ]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$comment_id" \
+              -f body="<!-- docs-preview -->
+          Docs preview removed after this pull request closed." > /dev/null
+          fi
