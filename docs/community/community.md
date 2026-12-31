@@ -51,3 +51,11 @@ qFlipper Hub is an independent companion app designed to mirror and control a co
 
 - Author: ANTONiO-eagle
 - GitHub: https://github.com/ANTONiO-eagle/qflipper-hub
+
+### mt7921-iq-tx
+
+Experimental open-source tools for transmitting custom I/Q signals with the MediaTek MT7921AU, a close relative of the Wi-Fi chip in Flipper One. It’s for SDR developers who test over a cable, not on the air. So far it has only transmitted from one USB adapter, and testing on a physical Flipper One is still pending.
+
+- Author: [@Marq-Dev](https://github.com/Marq-Dev)
+- GitHub: https://github.com/Marq-Dev/mt7921-iq-tx
+- Flipper One notes: https://github.com/Marq-Dev/mt7921-iq-tx/blob/main/docs/flipper-one.md
