@@ -51,3 +51,10 @@ qFlipper Hub is an independent companion app designed to mirror and control a co
 
 - Author: ANTONiO-eagle
 - GitHub: https://github.com/ANTONiO-eagle/qflipper-hub
+
+### FlipStation 1
+
+An unofficial, Rust-based PlayStation 1 frontend for Flipper One, with a game library, configurable controls and display options, per-game save management, and remote TV/browser casting over WebRTC. It uses an external PCSX-ReARMed libretro core. The core, BIOS files, and games are not included.
+
+- Author: 0xMartin
+- GitHub: https://github.com/0xMartin/flipstation-1
