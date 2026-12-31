@@ -21,6 +21,7 @@ concurrency:
 
 permissions:
   contents: write
+  pull-requests: write
 
 jobs:
   regenerate:
@@ -39,17 +40,26 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/generate_open_tasks.py --out docs/Open-tasks.md
 
-      - name: Commit and push if changed
-        run: |
-          set -euo pipefail
-          if [[ -z "$(git status --porcelain docs/Open-tasks.md)" ]]; then
-            echo "Open-tasks.md is up to date — nothing to commit."
-            exit 0
-          fi
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/Open-tasks.md
-          git commit -m "Auto-update Open-tasks.md"
-          # Rebase on top of any concurrent pushes, then push.
-          git pull --rebase origin public-release
-          git push origin HEAD:public-release
+      # public-release is protected and only accepts changes through a pull
+      # request, so the regenerated page goes to a dedicated automation branch.
+      # The action does nothing when docs/Open-tasks.md is unchanged. If the
+      # branch and an open pull request already exist, it updates the same
+      # branch and the same pull request instead of opening another one.
+      - name: Open or update pull request
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          token: ${{ github.token }}
+          base: public-release
+          branch: automation/open-tasks
+          add-paths: docs/Open-tasks.md
+          author: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          committer: "github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"
+          commit-message: "Auto-update Open-tasks.md"
+          signoff: true
+          title: "Update Open-tasks.md"
+          body: |
+            docs/Open-tasks.md was regenerated automatically by the
+            Update Open-tasks page workflow.
+
+            This pull request is updated by the workflow whenever the page
+            changes. If the page is unchanged, the workflow does nothing.
