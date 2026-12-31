@@ -18,12 +18,12 @@ You can identify Flipper One hardware revision by checking the following:
   <tr>
     <td align="center"><p><strong>Difference</strong></p></td>
     <td align="center"><p><strong>Rev. F0B0C1</strong></p></td>
-    <td align="center"><p><strong>Rev. 2.F0B1C2</strong></p></td>
+    <td align="center"><p><strong>Rev. 2.F2B1C2</strong></p></td>
   </tr>
   <tr>
     <td>Label on the Main PCB</td>
     <td align="center">ONE-Main-F0B0C1</td>
-    <td align="center">ONE-Main-2.F0B1C2</td>
+    <td align="center">ONE-Main-2.F2B1C2</td>
   </tr>
   <tr>
     <td>Screws on the back</td>
@@ -41,6 +41,8 @@ You can identify Flipper One hardware revision by checking the following:
     <td align="center">Yes</td>
   </tr>
 </table>
+
+The revision code has four fields: hardware version, firmware target (`F`), body (`B`), and interconnect (`C`). Flipper One has two firmware targets, `f1` and `f2`, so the `F` field is `1` or `2`. This revision uses target `f2`, which gives the code `2.F2B1C2`. In `device_info`, the firmware prints the same revision as `2.F2.B1.C2`.
 
 If you are still unsure which hardware revision you have, try both guides one after the other.
 
@@ -140,12 +142,12 @@ Once the `.UF2` file upload is complete, Flipper One will automatically reboot, 
 
 ::::::::::
 
-::::::::::Tab{title="On rev. 2.F0B1C2"}
+::::::::::Tab{title="On rev. 2.F2B1C2"}
 
 :::::::::WorkflowBlock
 ::::::::WorkflowBlockItem
 
-Get the `flipper-one-mcu-f2-firmware-*.uf2` file, where `f2` corresponds to the 2.F0B1C2 revision. There are two options:
+Get the `flipper-one-mcu-f2-firmware-*.uf2` file, where `f2` corresponds to the 2.F2B1C2 revision. There are two options:
 - Download the file from the [Update Server](https://update.flipperzero.one/builds/flipper-one-mcu/dev/).
 - [Build the file from source](How-to-build-firmware.md) if you have modified the firmware source code.
 ::::::::
