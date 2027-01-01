@@ -65,3 +65,5 @@ After changing the target, click **Compile Project** again.
 :::
 
 To flash the firmware to the MCU, follow the instructions on the [Firmware Update](Firmware-update.md) page.
+
+To debug the firmware with Visual Studio Code and the Debug Probe, see the [How to debug firmware](How-to-debug-firmware.md) page.
